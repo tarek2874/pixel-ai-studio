@@ -89,3 +89,12 @@ footer{color:#858b9b}
 .legend-cyan,.legend-orange{display:inline-block;width:19px;height:4px;border-radius:3px;background:#00BFFF}
 .legend-orange{background:#FF7F00}
 @media(max-width:620px){.engineering-diagram-head{flex-direction:column}.engineering-diagram-head h3{font-size:14px}}
+
+
+/* Switch between functional schematic and isometric technical illustration */
+.diagram-view-switch{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.diagram-view-switch button{border:1px solid #55506f;background:#252b3a;color:#c4c6d2;border-radius:8px;padding:9px 13px;font:600 10px 'DM Sans';cursor:pointer}
+.diagram-view-switch button.selected{background:#393252;border-color:#9a89f5;color:#e4ddff;box-shadow:0 0 0 1px #9a89f533}
+.isometric-diagram .diagram-scroll{background:#f8fafc}
+.isometric-diagram .diagram-scroll svg{min-width:820px}
+@media(max-width:620px){.diagram-view-switch button{flex:1}.isometric-diagram .diagram-scroll svg{min-width:820px}}
