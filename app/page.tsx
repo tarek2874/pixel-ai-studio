@@ -49,7 +49,7 @@ export default function Home() {
 
   async function handleAction() {
     if (!prompt.trim()) { setNotice("Enter a topic first."); return; }
-    setGenerating(true); setNotice(""); setResult("");
+    setGenerating(true); setNotice(""); setResult(""); setFlashcards([]); setFlashcardIndex(0); setFlashcardRevealed(false);
     try {
       const response = await fetch("/api/workspace/generate", { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify({workspace: active, topic: prompt.trim()}) });
       const data = await response.json();
