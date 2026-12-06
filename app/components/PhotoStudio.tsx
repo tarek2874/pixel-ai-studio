@@ -9,9 +9,9 @@ const defaults: Adjustments = { brightness: 100, contrast: 100, saturation: 100,
 
 const presets: { name: string; values: Adjustments }[] = [
   { name: "Original", values: defaults },
-  { name: "Vivid", values: { brightness: 105, contrast: 112, saturation: 132, warmth: 0 } },
-  { name: "Warm", values: { brightness: 103, contrast: 106, saturation: 110, warmth: 24 } },
-  { name: "Soft", values: { brightness: 108, contrast: 92, saturation: 88, warmth: 10 } },
+  { name: "Vivid", values: { brightness: 105, contrast: 112, saturation: 132, warmth: 0, sharpness: 0 } },
+  { name: "Warm", values: { brightness: 103, contrast: 106, saturation: 110, warmth: 24, sharpness: 0 } },
+  { name: "Soft", values: { brightness: 108, contrast: 92, saturation: 88, warmth: 10, sharpness: 0 } },
   { name: "B&W", values: { brightness: 103, contrast: 118, saturation: 0, warmth: 0, sharpness: 8 } },
   { name: "Natural portrait", values: { brightness: 104, contrast: 103, saturation: 104, warmth: 9, sharpness: 12 } },
   { name: "Soft portrait", values: { brightness: 106, contrast: 96, saturation: 96, warmth: 13, sharpness: 0 } },
