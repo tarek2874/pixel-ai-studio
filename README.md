@@ -13,7 +13,7 @@ A responsive AI-assisted creative and study workspace built with Next.js, React 
 
 ## Not yet implemented
 
-- AI image-to-image replacement of backgrounds, clothing or scenes.
+- More precise, mask-based image edits and guaranteed preservation of facial identity; current AI edits are prompt-based and can change facial details.
 - Face-aware portrait retouching or biometric face preservation.
 - PDF file upload and automatic PDF text extraction; notes can be generated from pasted text or supported text-file attachments and printed/saved as PDF.
 - General-purpose automatic rendering of arbitrary engineering sketches and 3D models; the current 2D/3D marine starting-air diagrams are a specific built-in example.
