@@ -205,3 +205,7 @@ footer{color:#858b9b}
 .photo-adjustment input{width:100%;accent-color:#9582ed}
 .photo-edit-preview canvas{display:block;width:100%;height:auto;max-height:520px;object-fit:contain;border-radius:6px;background:#111}
 @media(max-width:620px){.photo-adjustments{grid-template-columns:1fr}}
+
+.campaign-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0 16px;padding:11px 13px;border:1px solid #41465a;border-radius:8px;background:#1b2030}
+.post-actions{display:flex;gap:7px;flex-wrap:wrap}
+@media(max-width:620px){.campaign-actions{align-items:flex-start;flex-direction:column}.post-actions{width:100%}}
