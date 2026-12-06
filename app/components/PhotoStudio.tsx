@@ -25,6 +25,9 @@ export default function PhotoStudio() {
   const [imageUrl, setImageUrl] = useState("");
   const [editedUrl, setEditedUrl] = useState("");
   const [busy, setBusy] = useState(false);
+  const [aiPrompt, setAiPrompt] = useState("");
+  const [aiEditedUrl, setAiEditedUrl] = useState("");
+  const [aiBusy, setAiBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [adjustments, setAdjustments] = useState<Adjustments>(defaults);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -83,6 +86,47 @@ export default function PhotoStudio() {
     setAdjustments((current) => ({ ...current, [key]: value }));
   }
 
+  async function editPhotoWithAI() {
+    if (!file || file.size > 10 * 1024 * 1024) { setMessage("Choose a photo smaller than 10 MB first."); return; }
+    if (!aiPrompt.trim()) { setMessage("Describe the change you want to make."); return; }
+    setAiBusy(true);
+    setMessage("");
+    setAiEditedUrl("");
+    let sourceUrl = "";
+    try {
+      const source = new Image();
+      sourceUrl = URL.createObjectURL(file);
+      const blob = await new Promise<Blob>((resolve, reject) => {
+        source.onload = () => {
+          const scale = Math.min(1, 480 / Math.max(source.naturalWidth, source.naturalHeight));
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.max(1, Math.round(source.naturalWidth * scale));
+          canvas.height = Math.max(1, Math.round(source.naturalHeight * scale));
+          const context = canvas.getContext("2d");
+          if (!context) { reject(new Error("Could not prepare the photo.")); return; }
+          context.drawImage(source, 0, 0, canvas.width, canvas.height);
+          canvas.toBlob((value) => value ? resolve(value) : reject(new Error("Could not prepare the photo.")), "image/jpeg", 0.88);
+        };
+        source.onerror = () => reject(new Error("Could not read the selected photo."));
+        source.src = sourceUrl;
+      });
+      URL.revokeObjectURL(sourceUrl);
+      const form = new FormData();
+      form.append("image", blob, "source.jpg");
+      form.append("prompt", aiPrompt.trim());
+      const response = await fetch("/api/photo/edit", { method: "POST", body: form });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "AI photo editing failed.");
+      setAiEditedUrl(data.imageUrl);
+      setMessage("AI edit ready. Compare it with your original before saving.");
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "AI photo editing failed.");
+    } finally {
+      if (sourceUrl) URL.revokeObjectURL(sourceUrl);
+      setAiBusy(false);
+    }
+  }
+
   async function createImage() {
     if (!prompt.trim()) { setMessage("Describe the image you want to create."); return; }
     setBusy(true);
@@ -124,6 +168,7 @@ export default function PhotoStudio() {
                 const nextFile = event.target.files?.[0] || null;
                 setFile(nextFile);
                 setEditedUrl("");
+                setAiEditedUrl("");
                 setAdjustments(defaults);
                 setMessage(nextFile && nextFile.size > 10 * 1024 * 1024 ? "Please choose a photo smaller than 10 MB." : "");
               }}
@@ -171,6 +216,14 @@ export default function PhotoStudio() {
                 <a className="photo-download-link" href={editedUrl} download="pixel-ai-edited.jpg">Save edited photo ↗</a>
               )}
               <p className="photo-footnote">Portrait enhancement uses gentle colour, light and detail adjustments directly on the original pixels. It does not regenerate facial features, so the person’s identity and expression are not intentionally altered. Processing stays in your browser; no AI credits are used.</p>
+              <div className="photo-ai-edit">
+                <span className="photo-prompt-label">AI BACKGROUND, OUTFIT OR SCENE EDIT</span>
+                <textarea className="photo-prompt" value={aiPrompt} onChange={(event) => setAiPrompt(event.target.value)} maxLength={1200} placeholder="Example: Replace the background with a modern ship bridge at sunset. Keep the person, face and pose as close to the original as possible." />
+                <button type="button" className="photo-generate-button" disabled={aiBusy || !file} onClick={() => void editPhotoWithAI()}>{aiBusy ? "Editing photo…" : "Edit this photo with AI →"}</button>
+                <p className="photo-footnote">AI edits use Cloudflare FLUX.2 Klein 4B. Cloudflare Workers AI includes a daily free allowance; usage beyond it may be billed on a paid Workers plan. Results can change facial details and are not guaranteed to preserve identity. The resized image is sent to Cloudflare for processing.</p>
+                {aiEditedUrl && <div className="photo-preview-grid"><figure><img src={aiEditedUrl} alt="AI-edited photo" /><figcaption>AI-edited result</figcaption></figure></div>}
+                {aiEditedUrl && <a className="photo-download-link" href={aiEditedUrl} download="pixel-ai-scene-edit.png">Save AI-edited photo ↗</a>}
+              </div>
             </>
           )}
         </>
