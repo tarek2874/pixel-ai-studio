@@ -41,6 +41,7 @@ export default function Home() {
   const [socialPlatforms, setSocialPlatforms] = useState(["Instagram", "Facebook", "YouTube", "TikTok"]);
   const [generating, setGenerating] = useState(false);
   const [generated, setGenerated] = useState<GeneratedBrief | null>(null);
+  const [approvedPlatforms, setApprovedPlatforms] = useState<string[]>([]);
   const [diagramView, setDiagramView] = useState<"schematic" | "isometric">("schematic");
   const [flashcards, setFlashcards] = useState<Flashcard[]>([]);
   const [flashcardIndex, setFlashcardIndex] = useState(0);
@@ -73,6 +74,7 @@ export default function Home() {
     setGenerating(true);
     setNotice("");
     setGenerated(null);
+    setApprovedPlatforms([]);
     try {
       const response = await fetch("/api/social/generate", {
         method: "POST",
@@ -95,6 +97,20 @@ export default function Home() {
       ...current,
       posts: current.posts.map((post, postIndex) => postIndex === index ? { ...post, caption } : post),
     } : current);
+  }
+
+  function exportCampaign() {
+    if (!generated) return;
+    const lines = [generated.campaignTitle, "Audience: " + generated.audience, "Content angle: " + generated.contentAngle, ""];
+    generated.posts.forEach((post) => {
+      lines.push("=== " + post.platform + " | " + post.format + " ===", post.hook, "", post.caption, "", post.hashtags.join(" "), "CTA: " + post.callToAction, "Visual: " + post.visualIdea, "Video script: " + post.shortVideoScript, "Approval: " + (approvedPlatforms.includes(post.platform) ? "Approved by user" : "Pending review"), "");
+    });
+    const url = URL.createObjectURL(new Blob([lines.join("\n")], { type: "text/plain;charset=utf-8" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "pixel-ai-social-campaign.txt";
+    link.click();
+    URL.revokeObjectURL(url);
   }
 
   async function createFlashcards() {
@@ -199,10 +215,10 @@ export default function Home() {
           </div>
 
           {active === "social" && generated && <section className="generated-brief" aria-live="polite">
-            <div className="generated-heading"><div><span className="eyebrow">YOUR AI-GENERATED CAMPAIGN</span><h2>{generated.campaignTitle}</h2></div><span className="draft-status">DRAFTS · NOT PUBLISHED</span></div>
+            <div className="generated-heading"><div><span className="eyebrow">YOUR AI-GENERATED CAMPAIGN</span><h2>{generated.campaignTitle}</h2></div><span className="draft-status">DRAFTS · NOT PUBLISHED</span></div><div className="campaign-actions"><span className="review-note">{approvedPlatforms.length} of {generated.posts.length} posts approved</span><button type="button" className="result-export" onClick={exportCampaign}>Export campaign</button></div>
             <div className="brief-meta"><div><strong>Audience</strong><p>{generated.audience}</p></div><div><strong>Content angle</strong><p>{generated.contentAngle}</p></div></div>
             {generated.posts.map((post, index) => <article className="generated-post" key={post.platform}>
-              <div className="post-top"><div><span className="post-platform">{post.platform}</span><span className="post-format">{post.format}</span></div><button className="copy-button" onClick={() => void copyText(`${post.hook}\n\n${post.caption}\n\n${post.hashtags.join(" ")}\n\n${post.callToAction}`)}>Copy post</button></div>
+              <div className="post-top"><div><span className="post-platform">{post.platform}</span><span className="post-format">{post.format}</span></div><div className="post-actions"><button className="copy-button" onClick={() => void copyText(`${post.hook}\n\n${post.caption}\n\n${post.hashtags.join(" ")}\n\n${post.callToAction}`)}>Copy post</button><button type="button" className="copy-button" aria-pressed={approvedPlatforms.includes(post.platform)} onClick={() => setApprovedPlatforms((current) => current.includes(post.platform) ? current.filter((item) => item !== post.platform) : [...current, post.platform])}>{approvedPlatforms.includes(post.platform) ? "✓ Approved" : "Mark approved"}</button></div></div>
               <h3>{post.hook}</h3>
               <label className="prompt-label" htmlFor={`caption-${index}`}>EDIT CAPTION</label>
               <textarea id={`caption-${index}`} className="caption-editor" value={post.caption} onChange={(e) => updateCaption(index, e.target.value)}/>
@@ -211,7 +227,7 @@ export default function Home() {
               <div className="post-detail"><strong>Visual idea</strong><p>{post.visualIdea}</p></div>
               <div className="post-detail"><strong>Short video script</strong><p>{post.shortVideoScript}</p></div>
             </article>)}
-            <p className="review-note">Review technical details and edit the drafts before posting. This version does not publish or save drafts to an account.</p>
+            <p className="review-note">Review technical details and edit the drafts before posting. Approval is a review marker in this session only. Export the campaign to keep a copy; this version does not publish or connect to social accounts.</p>
           </section>}
           <footer>PIXEL AI STUDIO <span>·</span> A WORK IN PROGRESS, BUILT ONE STEP AT A TIME</footer>
         </div>
