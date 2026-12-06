@@ -139,3 +139,29 @@ footer{color:#858b9b}
 .flashcard-controls .flashcard-reveal{background:#7563d5;border-color:#9b8de8;color:#fff}
 @media(max-width:620px){.flashcard-panel{padding:14px}.flashcard{min-height:185px;padding:18px}.flashcard strong{font-size:16px}.flashcard-controls button{padding:9px 8px;font-size:9px}}
 @media print{.flashcard-panel{display:none!important}}
+
+
+/* Interactive multiple-choice revision quiz */
+.result-quiz{border:1px solid #8b7be0;background:#302b45;color:#e7e0ff;border-radius:7px;padding:8px 12px;font:700 10px 'DM Sans';cursor:pointer}
+.result-quiz:hover{background:#43385f}
+.result-quiz:disabled{opacity:.6;cursor:wait}
+.quiz-panel{margin-top:16px;padding:18px;background:#202638;border:1px solid #55506f;border-radius:12px}
+.quiz-question{padding:15px 0;border-top:1px solid #3c4052}
+.quiz-question>strong{display:block;color:#f3f0ff;font:700 13px/1.6 Manrope,sans-serif;margin-bottom:11px}
+.quiz-options{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.quiz-option{display:flex;align-items:flex-start;gap:9px;text-align:left;border:1px solid #4b5064;background:#272e40;color:#d9d9e5;border-radius:8px;padding:10px 11px;font:500 11px/1.5 'DM Sans';cursor:pointer}
+.quiz-option>span{flex:0 0 21px;width:21px;height:21px;display:grid;place-items:center;border-radius:50%;background:#3c4054;color:#d8d0ff;font-size:9px;font-weight:800}
+.quiz-option.selected{border-color:#9a89f5;background:#37314f;color:#fff}
+.quiz-option.correct{border-color:#5caa8c;background:#213f38;color:#d8ffed}
+.quiz-option.correct>span{background:#326d59;color:#fff}
+.quiz-option.incorrect{border-color:#bd7180;background:#492d39;color:#ffe0e6}
+.quiz-option:disabled{cursor:default}
+.quiz-explanation{margin:9px 0 0;padding:10px 12px;border-left:2px solid #8172d1;background:#292e40;color:#c7c8d5;font-size:10px;line-height:1.6}
+.quiz-explanation b{color:#eeeaff}
+.quiz-footer{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:13px;border-top:1px solid #3c4052}
+.quiz-footer button{border:1px solid #7165ae;background:#393252;color:#eeeaff;border-radius:7px;padding:9px 13px;font:700 10px 'DM Sans';cursor:pointer}
+.quiz-footer button:disabled{opacity:.4;cursor:not-allowed}
+.quiz-score{color:#cfc5ff;font:700 13px Manrope,sans-serif}
+.quiz-progress-note{font-size:10px;color:#aeb2c1}
+@media(max-width:620px){.quiz-panel{padding:14px}.quiz-options{grid-template-columns:1fr}.quiz-footer{align-items:flex-start;flex-direction:column}}
+@media print{.quiz-panel{display:none!important}}
