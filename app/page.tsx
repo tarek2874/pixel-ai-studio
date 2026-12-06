@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import StartingAirDiagram from "./components/StartingAirDiagram";
 
 const tools = [
   { id: "photo", icon: "✦", title: "AI Photo Studio", desc: "Create, edit and restore images", tag: "IMAGE LAB" },
@@ -130,7 +131,7 @@ export default function Home() {
             <textarea id="prompt" value={prompt} onChange={(e) => setPrompt(e.target.value)} placeholder={active === "photo" ? "e.g. A cinematic portrait with soft studio lighting..." : active === "notes" ? "e.g. Make concise notes on marine diesel engine lubrication..." : active === "sketch" ? "e.g. Cross-section of a four-stroke marine diesel engine..." : active === "social" ? "e.g. Explain tie bolts vs holding-down bolts..." : "e.g. Explain how a marine turbocharger works, step by step..."}/>
             <div className="panel-footer"><label className="upload-button"><span>＋</span> {fileName || "Attach text file"}<input type="file" accept=".txt,.md,.csv,text/*" onChange={(e) => { const file=e.target.files?.[0]; if(!file) return; setFileName(file.name); const reader=new FileReader(); reader.onload=()=>setPrompt((current)=>current+"\n\n"+String(reader.result || "")); reader.readAsText(file); }}/></label><button className="primary-button" disabled={generating} onClick={() => { if (active === "social") void generateSocialContent(); else void handleAction(); }}>{generating ? "Working..." : active === "social" ? "Generate content" : "Generate with AI"} <span>→</span></button></div>
             {notice && <div className="notice" role="status">{notice}</div>}
-            {result && <section className="result-panel" aria-live="polite"><div className="result-toolbar"><div><span className="eyebrow">GENERATED RESULT</span><strong>Your content</strong></div><div className="result-actions"><button type="button" className="result-copy" onClick={() => void copyText(result)}>Copy result</button><button type="button" className="result-delete" onClick={() => setResult("")}>Delete</button></div></div><pre className="result-content">{result}</pre></section>}
+            {result && <section className="result-panel" aria-live="polite"><div className="result-toolbar"><div><span className="eyebrow">GENERATED RESULT</span><strong>Your content</strong></div><div className="result-actions"><button type="button" className="result-copy" onClick={() => void copyText(result)}>Copy result</button><button type="button" className="result-delete" onClick={() => setResult("")}>Delete</button></div></div><pre className="result-content">{result}</pre></section>}{active === "sketch" && result && /starting[- ]air|starting air/i.test(prompt) && <StartingAirDiagram /> }
           </div>
 
           {active === "social" && generated && <section className="generated-brief" aria-live="polite">
