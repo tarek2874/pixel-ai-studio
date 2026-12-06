@@ -6,7 +6,7 @@ A responsive AI-assisted workspace for creative prompts, marine-engineering stud
 
 - **AI Photo Studio:** creates detailed image-generation prompts. Direct image rendering/editing is not connected.
 - **AI Notes Maker:** generates structured notes from a typed topic or pasted source text. PDF text extraction and PDF export are not connected.
-- **Technical Sketch Lab:** creates technical drawing specifications and diagram guidance. Live diagram rendering is not connected.
+- **Technical Sketch Lab:** creates technical drawing specifications and includes a rendered, colour-coded starting-air system schematic for starting-air prompts. Other diagram types still return drawing guidance rather than rendered diagrams.
 - **AI Study Assistant:** generates explanations, worked examples, revision questions and answers.
 - **AI Social Media Manager:** creates platform-specific draft posts. It does not connect to or publish on social accounts.
 
