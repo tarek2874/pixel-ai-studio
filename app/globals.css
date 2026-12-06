@@ -117,3 +117,25 @@ footer{color:#858b9b}
   .diagram-legend{color:#222!important}
   .isometric-diagram .diagram-scroll svg{min-width:0!important}
 }
+
+
+/* AI-generated active-recall flashcards */
+.result-flashcards{border:1px solid #8b7be0;background:#393252;color:#e7e0ff;border-radius:7px;padding:8px 12px;font:700 10px 'DM Sans';cursor:pointer}
+.result-flashcards:hover{background:#4a3f6b}
+.result-flashcards:disabled{opacity:.6;cursor:wait}
+.flashcard-panel{margin-top:16px;padding:18px;background:#202638;border:1px solid #55506f;border-radius:12px}
+.flashcard-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.flashcard-heading h3{margin:5px 0 0;color:#f4f1ff;font:700 17px Manrope,sans-serif}
+.flashcard-count{font-size:9px;letter-spacing:.8px;color:#c9c0ff;background:#393252;border-radius:20px;padding:8px 10px;white-space:nowrap}
+.flashcard{display:flex;width:100%;min-height:205px;flex-direction:column;align-items:center;justify-content:center;gap:17px;padding:25px;border:1px solid #655b91;border-radius:12px;background:linear-gradient(145deg,#302b48,#252d40);color:#f5f2ff;text-align:center;cursor:pointer}
+.flashcard.revealed{background:linear-gradient(145deg,#263e3d,#252d40);border-color:#5a9385}
+.flashcard-side{font-size:9px;letter-spacing:1.6px;font-weight:800;color:#c9bdff}
+.flashcard.revealed .flashcard-side{color:#a8e4d1}
+.flashcard strong{max-width:720px;font:700 19px/1.55 Manrope,sans-serif}
+.flashcard-hint{font-size:10px;color:#b6b6c8}
+.flashcard-controls{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:13px}
+.flashcard-controls button{border:1px solid #55506f;background:#292f40;color:#e2deef;border-radius:7px;padding:9px 13px;font:600 10px 'DM Sans';cursor:pointer}
+.flashcard-controls button:disabled{opacity:.35;cursor:not-allowed}
+.flashcard-controls .flashcard-reveal{background:#7563d5;border-color:#9b8de8;color:#fff}
+@media(max-width:620px){.flashcard-panel{padding:14px}.flashcard{min-height:185px;padding:18px}.flashcard strong{font-size:16px}.flashcard-controls button{padding:9px 8px;font-size:9px}}
+@media print{.flashcard-panel{display:none!important}}
