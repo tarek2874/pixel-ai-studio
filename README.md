@@ -1,10 +1,12 @@
 # Pixel AI Studio
 
-A responsive web workspace for AI-assisted image creation, study notes, technical diagrams, and learning.
+A responsive web workspace for AI-assisted image creation, study notes, technical diagrams, learning, and social media content.
 
 ## Current status
 
-The first UI foundation is in place: a dashboard, four workspace selectors, a prompt area, and a local file picker. AI generation, PDF processing, authentication, and project saving are not connected yet.
+The dashboard includes five workspaces: AI Photo Studio, AI Notes Maker, Technical Sketch Lab, AI Study Assistant, and AI Social Media Manager.
+
+The social media workspace includes an AI content-generation endpoint intended to use Vercel AI Gateway. Generated posts are drafts for review; publishing to social accounts is not connected yet. The other workspaces are interface foundations and are not yet fully connected to their AI/PDF workflows.
 
 ## Run locally
 
@@ -21,13 +23,8 @@ Open http://localhost:3000.
 - React
 - TypeScript
 - Responsive CSS
+- Vercel AI Gateway (server-side generation)
 
-## Planned build sequence
+## Security
 
-1. Deploy the starter interface.
-2. Add secure server-side AI provider integration.
-3. Add PDF upload and study-note generation.
-4. Add technical diagram workflows.
-5. Add image generation/editing and project history.
-
-Never put API keys in client-side code or commit them to Git.
+Set `AI_GATEWAY_API_KEY` in the Vercel project's Environment Variables (or use Vercel's supported deployment OIDC authentication). Never put API keys in client-side code or commit them to Git.
