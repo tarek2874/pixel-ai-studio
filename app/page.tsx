@@ -38,8 +38,16 @@ export default function Home() {
 
   const selected = tools.find((tool) => tool.id === active)!;
 
-  function handleAction() {
-    setNotice("Your workspace is ready. AI processing will be connected in a future build step.");
+  async function handleAction() {
+    if (!prompt.trim()) { setNotice("Enter a topic first."); return; }
+    setGenerating(true); setNotice("");
+    try {
+      const response = await fetch("/api/workspace/generate", { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify({workspace: active, topic: prompt.trim()}) });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Could not complete this task.");
+      setNotice(data.title + "\n\n" + data.content);
+    } catch (error) { setNotice(error instanceof Error ? error.message : "Something went wrong."); }
+    finally { setGenerating(false); }
   }
 
   async function generateSocialContent() {
