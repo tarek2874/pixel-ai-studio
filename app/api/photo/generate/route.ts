@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
 
 export const runtime = "nodejs";
-export const maxDuration = 120;
+export const maxDuration = 60;
 
-const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+const MAX_IMAGE_BYTES = 3 * 1024 * 1024;
 
 function providerError(payload: any) {
   const message = payload?.detail || payload?.error || payload?.message;
@@ -39,7 +39,7 @@ export async function POST(request: Request) {
         return NextResponse.json({ error: "Use a JPG, PNG or WebP image." }, { status: 400 });
       }
       if (image.size > MAX_IMAGE_BYTES) {
-        return NextResponse.json({ error: "Please use an image smaller than 5 MB." }, { status: 400 });
+        return NextResponse.json({ error: "Please use an image smaller than 3 MB." }, { status: 400 });
       }
       const bytes = Buffer.from(await image.arrayBuffer());
       imageDataUrl = `data:${image.type};base64,${bytes.toString("base64")}`;
@@ -87,7 +87,7 @@ export async function POST(request: Request) {
       method: "POST",
       headers: { Authorization: `Key ${key}`, "Content-Type": "application/json" },
       body: JSON.stringify(input),
-      signal: AbortSignal.timeout(105000),
+      signal: AbortSignal.timeout(55000),
     });
     const payload = await response.json().catch(() => null);
 
