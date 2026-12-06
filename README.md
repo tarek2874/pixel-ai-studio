@@ -1,12 +1,16 @@
 # Pixel AI Studio
 
-A responsive web workspace for AI-assisted image creation, study notes, technical diagrams, learning, and social media content.
+A responsive AI-assisted workspace for creative prompts, marine-engineering study notes, technical drawing guidance, study explanations, and social content drafts.
 
-## Current status
+## Current MVP
 
-The dashboard includes five workspaces: AI Photo Studio, AI Notes Maker, Technical Sketch Lab, AI Study Assistant, and AI Social Media Manager.
+- **AI Photo Studio:** creates detailed image-generation prompts. Direct image rendering/editing is not connected.
+- **AI Notes Maker:** generates structured notes from a typed topic or pasted source text. PDF text extraction and PDF export are not connected.
+- **Technical Sketch Lab:** creates technical drawing specifications and diagram guidance. Live diagram rendering is not connected.
+- **AI Study Assistant:** generates explanations, worked examples, revision questions and answers.
+- **AI Social Media Manager:** creates platform-specific draft posts. It does not connect to or publish on social accounts.
 
-The social media workspace includes an AI content-generation endpoint intended to use Vercel AI Gateway. Generated posts are drafts for review; publishing to social accounts is not connected yet. The other workspaces are interface foundations and are not yet fully connected to their AI/PDF workflows.
+The four workspace generators and social content generator use the server-side Groq API. Set `GROQ_API_KEY` in Vercel Environment Variables. Never put provider keys in client-side code or commit them to Git.
 
 ## Run locally
 
@@ -19,12 +23,10 @@ Open http://localhost:3000.
 
 ## Stack
 
-- Next.js App Router
-- React
-- TypeScript
+- Next.js App Router, React, TypeScript
 - Responsive CSS
-- Vercel AI Gateway (server-side generation)
+- Groq OpenAI-compatible chat completions API
 
-## Security
+## Safety
 
-Set `AI_GATEWAY_API_KEY` in the Vercel project's Environment Variables (or use Vercel's supported deployment OIDC authentication). Never put API keys in client-side code or commit them to Git.
+AI-generated marine-engineering material is for learning and drafting only. Verify technical information against approved vessel procedures, maker manuals and applicable regulations before operational use.
