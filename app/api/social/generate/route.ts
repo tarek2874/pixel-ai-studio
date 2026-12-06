@@ -83,8 +83,14 @@ Return posts only for the selected platforms. Make the content specific to the t
     return NextResponse.json(output);
   } catch (error) {
     console.error("Social content generation failed:", error);
+    const rawMessage = error instanceof Error ? error.message : "Unknown server error";
+    const safeMessage = rawMessage
+      .replace(/Bearer\\s+[^\\s]+/gi, "Bearer [redacted]")
+      .replace(/sk-[A-Za-z0-9_-]+/g, "[redacted key]")
+      .slice(0, 350);
+    const errorName = error instanceof Error ? error.name : "UnknownError";
     return NextResponse.json(
-      { error: "Content generation failed. Check the AI Gateway connection and try again." },
+      { error: `AI request failed (${errorName}): ${safeMessage}` },
       { status: 500 }
     );
   }
