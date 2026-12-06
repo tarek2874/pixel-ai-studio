@@ -10,17 +10,77 @@ const tools = [
   { id: "social", icon: "↗", title: "AI Social Media Manager", desc: "Plan, create and review social content", tag: "CONTENT & GROWTH" }
 ];
 
+type GeneratedPost = {
+  platform: string;
+  format: string;
+  hook: string;
+  caption: string;
+  hashtags: string[];
+  callToAction: string;
+  visualIdea: string;
+  shortVideoScript: string;
+};
+type GeneratedBrief = {
+  campaignTitle: string;
+  audience: string;
+  contentAngle: string;
+  posts: GeneratedPost[];
+};
+
 export default function Home() {
   const [active, setActive] = useState("photo");
   const [prompt, setPrompt] = useState("");
   const [fileName, setFileName] = useState("");
   const [notice, setNotice] = useState("");
   const [socialPlatforms, setSocialPlatforms] = useState(["Instagram", "Facebook", "YouTube", "TikTok"]);
+  const [generating, setGenerating] = useState(false);
+  const [generated, setGenerated] = useState<GeneratedBrief | null>(null);
 
   const selected = tools.find((tool) => tool.id === active)!;
 
   function handleAction() {
-    setNotice("Your workspace is ready. AI processing will be connected in the next build step.");
+    setNotice("Your workspace is ready. AI processing will be connected in a future build step.");
+  }
+
+  async function generateSocialContent() {
+    if (!prompt.trim() || socialPlatforms.length === 0) {
+      setNotice("Enter a topic and select at least one platform.");
+      return;
+    }
+    setGenerating(true);
+    setNotice("");
+    setGenerated(null);
+    try {
+      const response = await fetch("/api/social/generate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ topic: prompt.trim(), platforms: socialPlatforms }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Could not generate content.");
+      setGenerated(data as GeneratedBrief);
+      setNotice("Your draft pack is ready. Review and edit each post before using it.");
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "Something went wrong. Please try again.");
+    } finally {
+      setGenerating(false);
+    }
+  }
+
+  function updateCaption(index: number, caption: string) {
+    setGenerated((current) => current ? {
+      ...current,
+      posts: current.posts.map((post, postIndex) => postIndex === index ? { ...post, caption } : post),
+    } : current);
+  }
+
+  async function copyText(value: string) {
+    try {
+      await navigator.clipboard.writeText(value);
+      setNotice("Copied to clipboard.");
+    } catch {
+      setNotice("Clipboard access was blocked by your browser. You can select and copy the text manually.");
+    }
   }
 
   return (
@@ -54,14 +114,30 @@ export default function Home() {
           </div>
 
           <div className="workspace-panel">
-            <div className="panel-heading"><div><span className="eyebrow">QUICK START</span><h2>{selected.title}</h2></div><span className="beta-pill">WORKSPACE PREVIEW</span></div>
-            <p className="panel-copy">{active === "photo" ? "Describe the image you want to create or the changes you want to make." : active === "notes" ? "Upload a study PDF or paste a topic to start shaping clear, printable notes." : active === "sketch" ? "Describe an engineering component or diagram you want to study." : active === "social" ? "Choose your channels and enter a topic. You stay in control: nothing is published without your approval." : "Ask a question, request an explanation, or build a quick revision session."}</p>
+            <div className="panel-heading"><div><span className="eyebrow">QUICK START</span><h2>{selected.title}</h2></div><span className="beta-pill">{active === "social" ? "AI CONTENT GENERATOR" : "WORKSPACE PREVIEW"}</span></div>
+            <p className="panel-copy">{active === "photo" ? "Describe the image you want to create or the changes you want to make." : active === "notes" ? "Upload a study PDF or paste a topic to start shaping clear, printable notes." : active === "sketch" ? "Describe an engineering component or diagram you want to study." : active === "social" ? "Choose your channels and enter a topic. Generate tailored drafts, then review and edit them. Nothing is published automatically." : "Ask a question, request an explanation, or build a quick revision session."}</p>
             {active === "social" && <div className="social-setup"><div className="social-field-label">PLATFORMS</div><div className="platform-list">{["Instagram", "Facebook", "YouTube", "TikTok"].map((platform) => <button type="button" key={platform} className={`platform-chip ${socialPlatforms.includes(platform) ? "selected" : ""}`} onClick={() => setSocialPlatforms((current) => current.includes(platform) ? current.filter((item) => item !== platform) : [...current, platform])}>{socialPlatforms.includes(platform) ? "✓ " : "+ "}{platform}</button>)}</div><div className="social-field-label">CONTENT FOCUS</div><div className="social-focus">Marine engineering + personal brand</div></div>}
             <label className="prompt-label" htmlFor="prompt">{active === "study" ? "WHAT WOULD YOU LIKE TO UNDERSTAND?" : active === "social" ? "TOPIC OR CAMPAIGN IDEA" : "DESCRIBE WHAT YOU WANT TO WORK ON"}</label>
-            <textarea id="prompt" value={prompt} onChange={(e) => setPrompt(e.target.value)} placeholder={active === "photo" ? "e.g. A cinematic portrait with soft studio lighting..." : active === "notes" ? "e.g. Make concise notes on marine diesel engine lubrication..." : active === "sketch" ? "e.g. Cross-section of a four-stroke marine diesel engine..." : active === "social" ? "e.g. Explain tie bolts vs holding-down bolts..." : "e.g. Explain how a marine turbocharger works, step by step..."} />
-            <div className="panel-footer"><label className="upload-button"><span>＋</span> {fileName || "Add a PDF or image"}<input type="file" accept=".pdf,image/*" onChange={(e) => setFileName(e.target.files?.[0]?.name || "")}/></label><button className="primary-button" onClick={() => { if (active === "social") setNotice(socialPlatforms.length && prompt.trim() ? "Content brief prepared in this preview. AI drafting, saved approvals and publishing connections are the next build steps." : "Enter a topic and select at least one platform."); else handleAction(); }}>{active === "social" ? "Prepare content brief" : "Open workspace"} <span>→</span></button></div>
+            <textarea id="prompt" value={prompt} onChange={(e) => setPrompt(e.target.value)} placeholder={active === "photo" ? "e.g. A cinematic portrait with soft studio lighting..." : active === "notes" ? "e.g. Make concise notes on marine diesel engine lubrication..." : active === "sketch" ? "e.g. Cross-section of a four-stroke marine diesel engine..." : active === "social" ? "e.g. Explain tie bolts vs holding-down bolts..." : "e.g. Explain how a marine turbocharger works, step by step..."}/>
+            <div className="panel-footer"><label className="upload-button"><span>＋</span> {fileName || "Add a PDF or image"}<input type="file" accept=".pdf,image/*" onChange={(e) => setFileName(e.target.files?.[0]?.name || "")}/></label><button className="primary-button" disabled={active === "social" && generating} onClick={() => { if (active === "social") void generateSocialContent(); else handleAction(); }}>{active === "social" ? generating ? "Generating..." : "Generate content" : "Open workspace"} <span>→</span></button></div>
             {notice && <div className="notice" role="status">{notice}</div>}
           </div>
+
+          {active === "social" && generated && <section className="generated-brief" aria-live="polite">
+            <div className="generated-heading"><div><span className="eyebrow">YOUR AI-GENERATED CAMPAIGN</span><h2>{generated.campaignTitle}</h2></div><span className="draft-status">DRAFTS · NOT PUBLISHED</span></div>
+            <div className="brief-meta"><div><strong>Audience</strong><p>{generated.audience}</p></div><div><strong>Content angle</strong><p>{generated.contentAngle}</p></div></div>
+            {generated.posts.map((post, index) => <article className="generated-post" key={post.platform}>
+              <div className="post-top"><div><span className="post-platform">{post.platform}</span><span className="post-format">{post.format}</span></div><button className="copy-button" onClick={() => void copyText(`${post.hook}\n\n${post.caption}\n\n${post.hashtags.join(" ")}\n\n${post.callToAction}`)}>Copy post</button></div>
+              <h3>{post.hook}</h3>
+              <label className="prompt-label" htmlFor={`caption-${index}`}>EDIT CAPTION</label>
+              <textarea id={`caption-${index}`} className="caption-editor" value={post.caption} onChange={(e) => updateCaption(index, e.target.value)}/>
+              <div className="post-detail"><strong>Hashtags</strong><p>{post.hashtags.join(" ")}</p></div>
+              <div className="post-detail"><strong>Call to action</strong><p>{post.callToAction}</p></div>
+              <div className="post-detail"><strong>Visual idea</strong><p>{post.visualIdea}</p></div>
+              <div className="post-detail"><strong>Short video script</strong><p>{post.shortVideoScript}</p></div>
+            </article>)}
+            <p className="review-note">Review technical details and edit the drafts before posting. This version does not publish or save drafts to an account.</p>
+          </section>}
           <footer>PIXEL AI STUDIO <span>·</span> A WORK IN PROGRESS, BUILT ONE STEP AT A TIME</footer>
         </div>
       </section>
