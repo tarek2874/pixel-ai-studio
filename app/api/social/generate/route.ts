@@ -85,7 +85,7 @@ Return posts only for the selected platforms. Make the content specific to the t
     console.error("Social content generation failed:", error);
     const rawMessage = error instanceof Error ? error.message : "Unknown server error";
     const safeMessage = rawMessage
-      .replace(/Bearer\\s+[^\\s]+/gi, "Bearer [redacted]")
+      .replace(/Bearer\s+[^\s]+/gi, "Bearer [redacted]")
       .replace(/sk-[A-Za-z0-9_-]+/g, "[redacted key]")
       .slice(0, 350);
     const errorName = error instanceof Error ? error.name : "UnknownError";
