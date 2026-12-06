@@ -218,3 +218,7 @@ footer{color:#858b9b}
   .result-panel { break-inside: auto; }
   .result-content h1, .result-content h2, .result-content h3 { break-after: avoid; }
 }
+
+.photo-ai-edit{display:grid;gap:12px;margin-top:20px;padding:16px;border:1px solid rgba(148,163,184,.25);border-radius:14px;background:rgba(15,23,42,.24)}
+.photo-ai-edit .photo-prompt{min-height:100px}
+.photo-ai-edit .photo-footnote{margin:0}
