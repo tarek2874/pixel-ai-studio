@@ -6,3 +6,36 @@
 
 .social-setup{margin:0 0 18px;padding:14px;background:#faf9ff;border:1px solid #eeebfa;border-radius:9px}.social-field-label{font-size:8px;letter-spacing:1.2px;font-weight:700;color:#92909f;margin:0 0 9px}.platform-list{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:14px}.platform-chip{border:1px solid #e6e3ed;background:#fff;color:#777483;border-radius:20px;padding:8px 12px;font:600 10px 'DM Sans';cursor:pointer}.platform-chip.selected{border-color:#b7acee;background:#f0edff;color:#6856c7}.social-focus{font-size:11px;color:#6255a5;background:#f1eeff;border-radius:7px;padding:10px 12px;display:inline-block}
 @media(max-width:620px){.platform-list{gap:6px}.platform-chip{padding:8px 10px;font-size:9px}}
+
+/* Soft dark theme */
+:root{--ink:#ececf5;--muted:#a3a7b6;--line:#34394a;--purple:#9a89f5;--bg:#171a24}
+body{background:var(--bg);color:var(--ink)}
+.sidebar,.topbar{background:#1e2230;border-color:#34394a}
+.brand{color:#f1efff}.brand-light{color:#aaa6c2}
+.side-label,.eyebrow,.tool-tag,.prompt-label{color:#a4a7b8}
+.nav-item{color:#b2b5c4}.nav-item.active,.nav-item:hover{background:#302b4b;color:#c0b3ff}
+.plan-card{background:#29263d;border-color:#3c365b}.plan-card strong{color:#eeeaff}.plan-card p{color:#b0abc3}
+.profile{border-color:#34394a}.profile strong{color:#eeedf6}.profile small{color:#a3a6b4}
+.crumb,.top-status{color:#b0b4c2}
+.avatar,.top-avatar{background:#393252;color:#d0c6ff}
+.welcome-row h1{color:#f3f1fb}.welcome-row h1 em{color:#aa9aff}
+.intro,.tool-card p,.panel-copy{color:#aeb2c0}
+.tool-card,.workspace-panel{background:#222735;border-color:#373c4e}
+.tool-card:hover,.tool-card.chosen{border-color:#7568b9;box-shadow:0 8px 25px #08091055}
+.tool-card.chosen{background:#29283b}
+.tool-card strong,.section-heading h2,.panel-heading h2{color:#f0eef8}
+.subtle,.arrow{color:#a2a5b4}
+.icon-0{background:#373151;color:#b6aaff}.icon-1{background:#243d3a;color:#83c6b3}.icon-2{background:#49372b;color:#e5aa78}.icon-3{background:#493040;color:#dc9ab8}
+.beta-pill{background:#393252;color:#c3b7ff}
+textarea{background:#191e2a;border-color:#3a4052;color:#f0eef8}
+textarea:focus{border-color:#9584e8}
+textarea::placeholder{color:#858b9c}
+.upload-button{color:#b0b3c0}
+.social-setup{background:#1b2030;border-color:#383d51}
+.social-field-label{color:#aeb1c0}
+.platform-chip{background:#242a39;border-color:#44495c;color:#c0c2ce}
+.platform-chip.selected{background:#393252;border-color:#8c7be0;color:#d2c8ff}
+.social-focus{background:#332d4c;color:#d0c5ff}
+.notice{background:#332d4c;color:#d5caff}
+footer{color:#858b9b}
+@media(max-width:620px){.sidebar{background:#1e2230;border-color:#34394a}}
