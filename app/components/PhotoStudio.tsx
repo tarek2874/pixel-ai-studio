@@ -3,12 +3,10 @@
 import { useEffect, useState } from "react";
 
 type Mode = "generate" | "edit";
-type Size = "square_hd" | "portrait_4_3" | "landscape_4_3";
 
 export default function PhotoStudio() {
   const [mode, setMode] = useState<Mode>("generate");
   const [prompt, setPrompt] = useState("");
-  const [size, setSize] = useState<Size>("square_hd");
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState("");
   const [imageUrl, setImageUrl] = useState("");
@@ -43,7 +41,7 @@ export default function PhotoStudio() {
       const response = await fetch("/api/photo/generate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ mode: "generate", prompt: prompt.trim(), imageSize: size }),
+        body: JSON.stringify({ mode: "generate", prompt: prompt.trim() }),
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Could not create the image.");
@@ -79,16 +77,7 @@ export default function PhotoStudio() {
         placeholder="A cinematic portrait on a ship's bridge at golden hour, natural skin texture, editorial photography..."
       />
 
-      {mode === "generate" && (
-        <div className="photo-size-row">
-          <label htmlFor="photo-size">IMAGE SHAPE</label>
-          <select id="photo-size" value={size} onChange={(event) => setSize(event.target.value as Size)}>
-            <option value="square_hd">Square (model default)</option>
-            <option value="portrait_4_3">Portrait prompt guidance</option>
-            <option value="landscape_4_3">Landscape prompt guidance</option>
-          </select>
-        </div>
-      )}
+
 
       <button type="button" className="photo-generate-button" disabled={busy || mode === "edit"} onClick={() => void createImage()}>
         {busy ? "Creating image…" : mode === "generate" ? "Generate image →" : "Editing coming soon"}
