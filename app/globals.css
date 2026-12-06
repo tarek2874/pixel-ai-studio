@@ -75,3 +75,17 @@ footer{color:#858b9b}
 .result-copy:hover{background:#8978e8}.result-delete:hover{background:#593847}
 .result-content{display:block;margin:0;padding:20px 22px;color:#f0eff8;font:500 13px/1.9 'DM Sans',sans-serif;white-space:pre-wrap;overflow-wrap:anywhere;max-height:680px;overflow:auto;letter-spacing:.08px}
 @media(max-width:620px){.result-toolbar{align-items:flex-start;flex-direction:column}.result-content{padding:16px;font-size:12px;line-height:1.85}}
+
+
+/* Rendered engineering schematic */
+.engineering-diagram{margin-top:18px;background:#fff;border:1px solid #d8deea;border-radius:13px;overflow:hidden;color:#202633}
+.engineering-diagram-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;padding:17px 19px;background:#f7f8fb;border-bottom:1px solid #e2e6ee}
+.engineering-diagram-head h3{margin:5px 0 0;font-size:16px;line-height:1.4;color:#202633}
+.diagram-not-scale{font-size:10px;color:#667085;white-space:nowrap;padding-top:5px}
+.diagram-scroll{overflow-x:auto;padding:12px}
+.diagram-scroll svg{display:block;width:100%;min-width:760px;height:auto}
+.diagram-legend{display:flex;gap:20px;flex-wrap:wrap;padding:0 19px 16px;font-size:11px;color:#475467}
+.diagram-legend span{display:flex;align-items:center;gap:7px}
+.legend-cyan,.legend-orange{display:inline-block;width:19px;height:4px;border-radius:3px;background:#00BFFF}
+.legend-orange{background:#FF7F00}
+@media(max-width:620px){.engineering-diagram-head{flex-direction:column}.engineering-diagram-head h3{font-size:14px}}
