@@ -222,3 +222,39 @@ footer{color:#858b9b}
 .photo-ai-edit{display:grid;gap:12px;margin-top:20px;padding:16px;border:1px solid rgba(148,163,184,.25);border-radius:14px;background:rgba(15,23,42,.24)}
 .photo-ai-edit .photo-prompt{min-height:100px}
 .photo-ai-edit .photo-footnote{margin:0}
+
+
+/* Print only the generated study material, not the app dashboard. */
+@media print {
+  @page { margin: 18mm; }
+  body, .shell, .main-area, .content, .workspace-panel, .result-panel {
+    display: block !important;
+    width: 100% !important;
+    max-width: none !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    background: #fff !important;
+    color: #111 !important;
+  }
+  .sidebar, .topbar, .welcome-row, .section-heading, .tool-grid,
+  .panel-heading, .panel-copy, .prompt-label, .panel-footer, .notice,
+  .result-toolbar, .flashcard-panel, .quiz-panel, footer,
+  .social-setup, .photo-mode-switch, .generated-brief {
+    display: none !important;
+  }
+  .result-panel { display: block !important; }
+  .result-content {
+    display: block !important;
+    max-height: none !important;
+    overflow: visible !important;
+    white-space: pre-wrap !important;
+    overflow-wrap: anywhere !important;
+    color: #111 !important;
+    background: #fff !important;
+    font: 11pt/1.55 Georgia, serif !important;
+  }
+}
