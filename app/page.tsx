@@ -29,6 +29,7 @@ type GeneratedBrief = {
   posts: GeneratedPost[];
 };
 type Flashcard = { question: string; answer: string };
+type QuizQuestion = { question: string; options: string[]; answerIndex: number; explanation: string };
 
 export default function Home() {
   const [active, setActive] = useState("photo");
@@ -44,12 +45,16 @@ export default function Home() {
   const [flashcardIndex, setFlashcardIndex] = useState(0);
   const [flashcardRevealed, setFlashcardRevealed] = useState(false);
   const [flashcardsLoading, setFlashcardsLoading] = useState(false);
+  const [quiz, setQuiz] = useState<QuizQuestion[]>([]);
+  const [quizAnswers, setQuizAnswers] = useState<Record<number, number>>({});
+  const [quizSubmitted, setQuizSubmitted] = useState(false);
+  const [quizLoading, setQuizLoading] = useState(false);
 
   const selected = tools.find((tool) => tool.id === active)!;
 
   async function handleAction() {
     if (!prompt.trim()) { setNotice("Enter a topic first."); return; }
-    setGenerating(true); setNotice(""); setResult(""); setFlashcards([]); setFlashcardIndex(0); setFlashcardRevealed(false);
+    setGenerating(true); setNotice(""); setResult(""); setFlashcards([]); setFlashcardIndex(0); setFlashcardRevealed(false); setQuiz([]); setQuizAnswers({}); setQuizSubmitted(false);
     try {
       const response = await fetch("/api/workspace/generate", { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify({workspace: active, topic: prompt.trim()}) });
       const data = await response.json();
@@ -113,6 +118,28 @@ export default function Home() {
     }
   }
 
+  async function createQuiz() {
+    if (!result.trim()) return;
+    setQuizLoading(true);
+    setNotice("");
+    try {
+      const response = await fetch("/api/workspace/quiz", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ source: result }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Could not create the quiz.");
+      setQuiz(data.questions as QuizQuestion[]);
+      setQuizAnswers({});
+      setQuizSubmitted(false);
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "Could not create the quiz.");
+    } finally {
+      setQuizLoading(false);
+    }
+  }
+
   function moveFlashcard(direction: number) {
     setFlashcardIndex((index) => Math.min(Math.max(index + direction, 0), flashcards.length - 1));
     setFlashcardRevealed(false);
@@ -165,7 +192,7 @@ export default function Home() {
             <textarea id="prompt" value={prompt} onChange={(e) => setPrompt(e.target.value)} placeholder={active === "photo" ? "e.g. A cinematic portrait with soft studio lighting..." : active === "notes" ? "e.g. Make concise notes on marine diesel engine lubrication..." : active === "sketch" ? "e.g. Cross-section of a four-stroke marine diesel engine..." : active === "social" ? "e.g. Explain tie bolts vs holding-down bolts..." : "e.g. Explain how a marine turbocharger works, step by step..."}/>
             <div className="panel-footer"><label className="upload-button"><span>＋</span> {fileName || "Attach text file"}<input type="file" accept=".txt,.md,.csv,text/*" onChange={(e) => { const file=e.target.files?.[0]; if(!file) return; setFileName(file.name); const reader=new FileReader(); reader.onload=()=>setPrompt((current)=>current+"\n\n"+String(reader.result || "")); reader.readAsText(file); }}/></label><button className="primary-button" disabled={generating} onClick={() => { if (active === "social") void generateSocialContent(); else void handleAction(); }}>{generating ? "Working..." : active === "social" ? "Generate content" : "Generate with AI"} <span>→</span></button></div>
             {notice && <div className="notice" role="status">{notice}</div>}
-            {result && <section className="result-panel" aria-live="polite"><div className="result-toolbar"><div><span className="eyebrow">GENERATED RESULT</span><strong>Your content</strong></div><div className="result-actions">{(active === "study" || active === "notes") && <button type="button" className="result-flashcards" disabled={flashcardsLoading} onClick={() => void createFlashcards()}>{flashcardsLoading ? "Making cards..." : "Make flashcards"}</button>}<button type="button" className="result-copy" onClick={() => void copyText(result)}>Copy result</button><button type="button" className="result-export" onClick={() => window.print()}>Export PDF</button><button type="button" className="result-delete" onClick={() => setResult("")}>Delete</button></div></div><pre className="result-content">{result}</pre></section>}{flashcards.length > 0 && (active === "study" || active === "notes") && <section className="flashcard-panel" aria-live="polite"><div className="flashcard-heading"><div><span className="eyebrow">ACTIVE RECALL</span><h3>Revision flashcards</h3></div><span className="flashcard-count">CARD {flashcardIndex + 1} / {flashcards.length}</span></div><button type="button" className={`flashcard ${flashcardRevealed ? "revealed" : ""}`} onClick={() => setFlashcardRevealed((value) => !value)}><span className="flashcard-side">{flashcardRevealed ? "ANSWER" : "QUESTION"}</span><strong>{flashcardRevealed ? flashcards[flashcardIndex].answer : flashcards[flashcardIndex].question}</strong><span className="flashcard-hint">{flashcardRevealed ? "Tap to see the question" : "Think of your answer, then tap to reveal"}</span></button><div className="flashcard-controls"><button type="button" disabled={flashcardIndex === 0} onClick={() => moveFlashcard(-1)}>← Previous</button><button type="button" className="flashcard-reveal" onClick={() => setFlashcardRevealed((value) => !value)}>{flashcardRevealed ? "Show question" : "Reveal answer"}</button><button type="button" disabled={flashcardIndex === flashcards.length - 1} onClick={() => moveFlashcard(1)}>Next →</button></div></section>}{active === "sketch" && result && /starting[- ]air|starting air/i.test(prompt) && <><div className="diagram-view-switch" role="group" aria-label="Diagram view"><button type="button" className={diagramView === "schematic" ? "selected" : ""} onClick={() => setDiagramView("schematic")}>2D schematic</button><button type="button" className={diagramView === "isometric" ? "selected" : ""} onClick={() => setDiagramView("isometric")}>3D isometric view</button></div>{diagramView === "schematic" ? <StartingAirDiagram /> : <StartingAirIsometric />}</> }
+            {result && <section className="result-panel" aria-live="polite"><div className="result-toolbar"><div><span className="eyebrow">GENERATED RESULT</span><strong>Your content</strong></div><div className="result-actions">{(active === "study" || active === "notes") && <button type="button" className="result-quiz" disabled={quizLoading} onClick={() => void createQuiz()}>{quizLoading ? "Building quiz..." : "Build quiz"}</button>}{(active === "study" || active === "notes") && <button type="button" className="result-flashcards" disabled={flashcardsLoading} onClick={() => void createFlashcards()}>{flashcardsLoading ? "Making cards..." : "Make flashcards"}</button>}<button type="button" className="result-copy" onClick={() => void copyText(result)}>Copy result</button><button type="button" className="result-export" onClick={() => window.print()}>Export PDF</button><button type="button" className="result-delete" onClick={() => setResult("")}>Delete</button></div></div><pre className="result-content">{result}</pre></section>}{flashcards.length > 0 && (active === "study" || active === "notes") && <section className="flashcard-panel" aria-live="polite"><div className="flashcard-heading"><div><span className="eyebrow">ACTIVE RECALL</span><h3>Revision flashcards</h3></div><span className="flashcard-count">CARD {flashcardIndex + 1} / {flashcards.length}</span></div><button type="button" className={`flashcard ${flashcardRevealed ? "revealed" : ""}`} onClick={() => setFlashcardRevealed((value) => !value)}><span className="flashcard-side">{flashcardRevealed ? "ANSWER" : "QUESTION"}</span><strong>{flashcardRevealed ? flashcards[flashcardIndex].answer : flashcards[flashcardIndex].question}</strong><span className="flashcard-hint">{flashcardRevealed ? "Tap to see the question" : "Think of your answer, then tap to reveal"}</span></button><div className="flashcard-controls"><button type="button" disabled={flashcardIndex === 0} onClick={() => moveFlashcard(-1)}>← Previous</button><button type="button" className="flashcard-reveal" onClick={() => setFlashcardRevealed((value) => !value)}>{flashcardRevealed ? "Show question" : "Reveal answer"}</button><button type="button" disabled={flashcardIndex === flashcards.length - 1} onClick={() => moveFlashcard(1)}>Next →</button></div></section>}{quiz.length > 0 && (active === "study" || active === "notes") && <section className="quiz-panel" aria-live="polite"><div className="flashcard-heading"><div><span className="eyebrow">KNOWLEDGE CHECK</span><h3>Quick revision quiz</h3></div><span className="flashcard-count">{quizSubmitted ? "RESULT" : Object.keys(quizAnswers).length + " / " + quiz.length + " ANSWERED"}</span></div>{quiz.map((item, questionIndex) => <article className="quiz-question" key={questionIndex}><strong>{questionIndex + 1}. {item.question}</strong><div className="quiz-options">{item.options.map((option, optionIndex) => { const selected = quizAnswers[questionIndex] === optionIndex; const correct = item.answerIndex === optionIndex; const statusClass = quizSubmitted ? (correct ? "correct" : selected ? "incorrect" : "") : selected ? "selected" : ""; return <button type="button" key={optionIndex} disabled={quizSubmitted} className={`quiz-option ${statusClass}`} onClick={() => setQuizAnswers((current) => ({ ...current, [questionIndex]: optionIndex }))}><span>{String.fromCharCode(65 + optionIndex)}</span>{option}</button>; })}</div>{quizSubmitted && <p className="quiz-explanation"><b>{quizAnswers[questionIndex] === item.answerIndex ? "Correct." : "Review this one."}</b> {item.explanation}</p>}</article>)}<div className="quiz-footer">{quizSubmitted ? <><strong className="quiz-score">Your score: {quiz.filter((item, index) => quizAnswers[index] === item.answerIndex).length} / {quiz.length}</strong><button type="button" onClick={() => { setQuizAnswers({}); setQuizSubmitted(false); }}>Try again</button></> : <><span className="quiz-progress-note">Answer all five questions, then check your result.</span><button type="button" className="flashcard-reveal" disabled={Object.keys(quizAnswers).length !== quiz.length} onClick={() => setQuizSubmitted(true)}>Check answers</button></>}</div></section>}{active === "sketch" && result && /starting[- ]air|starting air/i.test(prompt) && <><div className="diagram-view-switch" role="group" aria-label="Diagram view"><button type="button" className={diagramView === "schematic" ? "selected" : ""} onClick={() => setDiagramView("schematic")}>2D schematic</button><button type="button" className={diagramView === "isometric" ? "selected" : ""} onClick={() => setDiagramView("isometric")}>3D isometric view</button></div>{diagramView === "schematic" ? <StartingAirDiagram /> : <StartingAirIsometric />}</> }
           </div>
 
           {active === "social" && generated && <section className="generated-brief" aria-live="polite">
