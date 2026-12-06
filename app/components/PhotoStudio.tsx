@@ -3,16 +3,18 @@
 import { useEffect, useRef, useState } from "react";
 
 type Mode = "generate" | "edit";
-type Adjustments = { brightness: number; contrast: number; saturation: number; warmth: number };
+type Adjustments = { brightness: number; contrast: number; saturation: number; warmth: number; sharpness: number };
 
-const defaults: Adjustments = { brightness: 100, contrast: 100, saturation: 100, warmth: 0 };
+const defaults: Adjustments = { brightness: 100, contrast: 100, saturation: 100, warmth: 0, sharpness: 0 };
 
 const presets: { name: string; values: Adjustments }[] = [
   { name: "Original", values: defaults },
   { name: "Vivid", values: { brightness: 105, contrast: 112, saturation: 132, warmth: 0 } },
   { name: "Warm", values: { brightness: 103, contrast: 106, saturation: 110, warmth: 24 } },
   { name: "Soft", values: { brightness: 108, contrast: 92, saturation: 88, warmth: 10 } },
-  { name: "B&W", values: { brightness: 103, contrast: 118, saturation: 0, warmth: 0 } },
+  { name: "B&W", values: { brightness: 103, contrast: 118, saturation: 0, warmth: 0, sharpness: 8 } },
+  { name: "Natural portrait", values: { brightness: 104, contrast: 103, saturation: 104, warmth: 9, sharpness: 12 } },
+  { name: "Soft portrait", values: { brightness: 106, contrast: 96, saturation: 96, warmth: 13, sharpness: 0 } },
 ];
 
 export default function PhotoStudio() {
@@ -47,7 +49,26 @@ export default function PhotoStudio() {
       const warmth = adjustments.warmth / 100;
       context.filter = `brightness(${adjustments.brightness}%) contrast(${adjustments.contrast}%) saturate(${adjustments.saturation}%) sepia(${warmth})`;
       context.drawImage(image, 0, 0, canvas.width, canvas.height);
-      setEditedUrl(canvas.toDataURL("image/jpeg", 0.92));
+      if (adjustments.sharpness > 0) {
+        const amount = Math.min(0.35, adjustments.sharpness / 100);
+        const frame = context.getImageData(0, 0, canvas.width, canvas.height);
+        const source = new Uint8ClampedArray(frame.data);
+        const data = frame.data;
+        const width = canvas.width;
+        const height = canvas.height;
+        for (let y = 1; y < height - 1; y++) {
+          for (let x = 1; x < width - 1; x++) {
+            const index = (y * width + x) * 4;
+            for (let channel = 0; channel < 3; channel++) {
+              const center = source[index + channel];
+              const neighbors = source[index - 4 + channel] + source[index + 4 + channel] + source[index - width * 4 + channel] + source[index + width * 4 + channel];
+              data[index + channel] = center + amount * (4 * center - neighbors);
+            }
+          }
+        }
+        context.putImageData(frame, 0, 0);
+      }
+      setEditedUrl(canvas.toDataURL("image/jpeg", 0.94));
     };
     image.src = preview;
   }, [preview, mode, adjustments]);
@@ -110,7 +131,7 @@ export default function PhotoStudio() {
           </label>
           {file && file.size <= 10 * 1024 * 1024 && (
             <>
-              <span className="photo-prompt-label">QUICK LOOKS</span>
+              <span className="photo-prompt-label">PHOTO & PORTRAIT LOOKS</span>
               <div className="photo-edit-ideas">
                 {presets.map((preset) => (
                   <button key={preset.name} type="button" className="photo-preset-button" onClick={() => setAdjustments(preset.values)}>{preset.name}</button>
@@ -122,6 +143,7 @@ export default function PhotoStudio() {
                   ["contrast", "Contrast", 50, 150],
                   ["saturation", "Saturation", 0, 180],
                   ["warmth", "Warmth", 0, 100],
+                  ["sharpness", "Detail / sharpness", 0, 35],
                 ] as const).map(([key, label, min, max]) => (
                   <label className="photo-adjustment" key={key}>
                     <span>{label}<output>{adjustments[key]}{key === "warmth" ? "" : "%"}</output></span>
@@ -142,13 +164,13 @@ export default function PhotoStudio() {
                 </figure>
                 <figure>
                   <canvas ref={canvasRef} aria-label="Edited photo preview" />
-                  <figcaption>Edited preview</figcaption>
+                  <figcaption>Enhanced preview · facial structure is not regenerated</figcaption>
                 </figure>
               </div>
               {editedUrl && (
                 <a className="photo-download-link" href={editedUrl} download="pixel-ai-edited.jpg">Save edited photo ↗</a>
               )}
-              <p className="photo-footnote">These adjustments run locally in your browser. Your photo is not uploaded to an AI provider and no image-generation credits are used.</p>
+              <p className="photo-footnote">Portrait enhancement uses gentle colour, light and detail adjustments directly on the original pixels. It does not regenerate facial features, so the person’s identity and expression are not intentionally altered. Processing stays in your browser; no AI credits are used.</p>
             </>
           )}
         </>
