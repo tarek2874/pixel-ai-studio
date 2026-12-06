@@ -32,6 +32,7 @@ export default function Home() {
   const [prompt, setPrompt] = useState("");
   const [fileName, setFileName] = useState("");
   const [notice, setNotice] = useState("");
+  const [result, setResult] = useState("");
   const [socialPlatforms, setSocialPlatforms] = useState(["Instagram", "Facebook", "YouTube", "TikTok"]);
   const [generating, setGenerating] = useState(false);
   const [generated, setGenerated] = useState<GeneratedBrief | null>(null);
@@ -40,12 +41,12 @@ export default function Home() {
 
   async function handleAction() {
     if (!prompt.trim()) { setNotice("Enter a topic first."); return; }
-    setGenerating(true); setNotice("");
+    setGenerating(true); setNotice(""); setResult("");
     try {
       const response = await fetch("/api/workspace/generate", { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify({workspace: active, topic: prompt.trim()}) });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Could not complete this task.");
-      setNotice(data.title + "\n\n" + data.content);
+      setResult(data.title + "\n\n" + data.content);
     } catch (error) { setNotice(error instanceof Error ? error.message : "Something went wrong."); }
     finally { setGenerating(false); }
   }
@@ -129,6 +130,7 @@ export default function Home() {
             <textarea id="prompt" value={prompt} onChange={(e) => setPrompt(e.target.value)} placeholder={active === "photo" ? "e.g. A cinematic portrait with soft studio lighting..." : active === "notes" ? "e.g. Make concise notes on marine diesel engine lubrication..." : active === "sketch" ? "e.g. Cross-section of a four-stroke marine diesel engine..." : active === "social" ? "e.g. Explain tie bolts vs holding-down bolts..." : "e.g. Explain how a marine turbocharger works, step by step..."}/>
             <div className="panel-footer"><label className="upload-button"><span>＋</span> {fileName || "Attach text file"}<input type="file" accept=".txt,.md,.csv,text/*" onChange={(e) => { const file=e.target.files?.[0]; if(!file) return; setFileName(file.name); const reader=new FileReader(); reader.onload=()=>setPrompt((current)=>current+"\n\n"+String(reader.result || "")); reader.readAsText(file); }}/></label><button className="primary-button" disabled={generating} onClick={() => { if (active === "social") void generateSocialContent(); else void handleAction(); }}>{generating ? "Working..." : active === "social" ? "Generate content" : "Generate with AI"} <span>→</span></button></div>
             {notice && <div className="notice" role="status">{notice}</div>}
+            {result && <section className="result-panel" aria-live="polite"><div className="result-toolbar"><div><span className="eyebrow">GENERATED RESULT</span><strong>Your content</strong></div><div className="result-actions"><button type="button" className="result-copy" onClick={() => void copyText(result)}>Copy result</button><button type="button" className="result-delete" onClick={() => setResult("")}>Delete</button></div></div><pre className="result-content">{result}</pre></section>}
           </div>
 
           {active === "social" && generated && <section className="generated-brief" aria-live="polite">
