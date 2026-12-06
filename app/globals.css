@@ -165,3 +165,31 @@ footer{color:#858b9b}
 .quiz-progress-note{font-size:10px;color:#aeb2c1}
 @media(max-width:620px){.quiz-panel{padding:14px}.quiz-options{grid-template-columns:1fr}.quiz-footer{align-items:flex-start;flex-direction:column}}
 @media print{.quiz-panel{display:none!important}}
+
+
+/* Real AI photo generation and image editing */
+.photo-studio{display:grid;gap:13px;margin-top:15px}
+.photo-mode-switch{display:flex;gap:8px;flex-wrap:wrap}
+.photo-mode-switch button{border:1px solid #4b5064;background:#272e40;color:#c5c7d4;border-radius:8px;padding:10px 14px;font:600 11px 'DM Sans';cursor:pointer}
+.photo-mode-switch button.selected{background:#393252;border-color:#9a89f5;color:#eeeaff}
+.photo-upload{display:flex;align-items:center;gap:12px;padding:14px;border:1px dashed #756b9f;border-radius:9px;background:#24283a;color:#ece9fa;cursor:pointer}
+.photo-upload-symbol{width:34px;height:34px;display:grid;place-items:center;border-radius:9px;background:#393252;color:#d2c8ff;font-size:20px}
+.photo-upload strong,.photo-upload small{display:block}
+.photo-upload strong{font-size:11px;overflow-wrap:anywhere}
+.photo-upload small{font-size:9px;color:#a9aabc;margin-top:4px}
+.photo-upload input{display:none}
+.photo-prompt-label,.photo-size-row label{font-size:9px;letter-spacing:1.2px;font-weight:700;color:#aeb1c0}
+.photo-prompt{min-height:110px}
+.photo-size-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.photo-size-row select{border:1px solid #44495c;border-radius:7px;padding:8px 11px;background:#242a39;color:#ececf5;font:11px 'DM Sans'}
+.photo-generate-button{justify-self:start;border:0;border-radius:8px;background:#7563d5;color:#fff;padding:12px 17px;font:700 11px 'DM Sans';cursor:pointer}
+.photo-generate-button:disabled{opacity:.6;cursor:wait}
+.photo-message{margin:0;padding:10px 12px;border-radius:7px;background:#332d4c;color:#d5caff;font-size:11px;line-height:1.5}
+.photo-preview-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:5px}
+.photo-preview-grid figure{margin:0;padding:10px;background:#1b2030;border:1px solid #41465a;border-radius:10px;min-width:0}
+.photo-preview-grid img{display:block;width:100%;height:auto;max-height:520px;object-fit:contain;border-radius:6px;background:#111}
+.photo-preview-grid figcaption{font-size:10px;color:#d8d5e7;margin:8px 0}
+.photo-preview-grid a,.photo-download-link{font-size:10px;color:#c8bcff;text-decoration:none}
+.photo-download-link{justify-self:start;padding:9px 12px;border:1px solid #665b91;border-radius:7px;background:#302b45}
+.photo-footnote{font-size:9px;line-height:1.6;color:#969bad;margin:0}
+@media(max-width:620px){.photo-mode-switch button{flex:1;padding:10px 8px}.photo-preview-grid{grid-template-columns:1fr}}
