@@ -36,7 +36,7 @@ export async function POST(request: Request) {
     }
 
     const { output } = await generateText({
-      model: "openai/gpt-6.1-terra",
+      model: "openai/gpt-4.1-mini",
       output: Output.object({
         schema: z.object({
           campaignTitle: z.string(),
