@@ -5,8 +5,8 @@ A responsive AI-assisted creative and study workspace built with Next.js, React 
 ## Features currently in the repository
 
 - **AI image generation:** Cloudflare Workers AI FLUX.1 schnell through a server-side API route. Free usage is subject to Cloudflare account quotas.
-- **Local photo editing:** upload JPG, PNG or WebP images; adjust brightness, contrast, saturation, warmth and sharpness; use portrait-oriented presets; compare original and edited previews; save a JPEG. Images are processed in the browser.
-- **Portrait enhancement:** non-generative colour, lighting and detail adjustments. It does not detect faces, perform face-aware retouching, or guarantee identity preservation.
+- **Photo editing:** upload JPG, PNG or WebP images; apply local colour/light/sharpness adjustments and portrait presets; request AI background, outfit or scene changes using Cloudflare FLUX.2 Klein 4B; save the generated result. AI editing sends a resized source image to Cloudflare and is subject to the daily free allowance and any account billing settings.
+- **Portrait enhancement:** local colour, lighting and detail adjustments leave facial structure untouched. Generative AI edits attempt to retain the subject but may alter facial details and do not guarantee identity preservation.
 - **AI notes and study assistant:** generate structured study notes and explanations from typed or pasted text; create quizzes and flashcards; use the browser print dialog to save results as PDF.
 - **Technical sketch lab:** includes a rendered 2D schematic and isometric conceptual view of a marine two-stroke diesel starting-air system. Other requested topics receive AI-generated drawing specifications and Mermaid guidance, not automatically rendered engineering drawings.
 - **Social media manager:** create platform-specific draft posts for Instagram, Facebook, YouTube and TikTok, edit captions, mark drafts approved for review, copy posts and export the campaign as a text file. It does not publish, schedule, or connect to social accounts.
@@ -15,8 +15,8 @@ A responsive AI-assisted creative and study workspace built with Next.js, React 
 
 - AI image-to-image replacement of backgrounds, clothing or scenes.
 - Face-aware portrait retouching or biometric face preservation.
-- PDF file upload and automatic PDF text extraction.
-- General-purpose automatic rendering of arbitrary engineering sketches and 3D models.
+- PDF file upload and automatic PDF text extraction; notes can be generated from pasted text or supported text-file attachments and printed/saved as PDF.
+- General-purpose automatic rendering of arbitrary engineering sketches and 3D models; the current 2D/3D marine starting-air diagrams are a specific built-in example.
 - Social account OAuth, publishing, scheduling, inbox management and analytics.
 
 These require additional model capabilities, document processing and/or platform API integrations. No paid image-editing service is called by the local editor.
