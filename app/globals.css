@@ -307,3 +307,31 @@ footer{color:#858b9b}
 .pdf-advanced-grid article label{display:grid;gap:5px;color:#bcb8d0;font-size:9px}
 .pdf-inline-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
 @media(max-width:520px){.pdf-advanced{padding:12px}.pdf-advanced-grid{grid-template-columns:1fr}}
+
+
+/* Marine engineering sketch library */
+.sketch-library{margin:0 0 19px;padding:15px;background:#1b2030;border:1px solid #383d51;border-radius:11px}
+.sketch-system-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.sketch-system-card{display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-height:75px;padding:11px;border:1px solid #44495c;border-radius:8px;background:#242a39;color:#e8e6f3;text-align:left;cursor:pointer}
+.sketch-system-card strong{font:700 10px Manrope,sans-serif}
+.sketch-system-card span{font:10px/1.45 'DM Sans',sans-serif;color:#aeb2c0}
+.sketch-system-card:hover,.sketch-system-card.selected{border-color:#9a89f5;background:#393252}
+.sketch-system-card.selected span{color:#d0c7f8}
+.sketch-library-note{margin-top:10px;color:#a9adbd;font-size:9px;line-height:1.6}
+.engineering-reference{margin-top:13px;background:#fff;border:1px solid #d8deea;border-radius:10px;overflow:hidden;color:#202633}
+.engineering-reference-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:15px 17px;background:#f7f8fb;border-bottom:1px solid #e2e6ee}
+.engineering-reference-heading h3{margin:5px 0 0;font:700 14px/1.45 Manrope,sans-serif;color:#202633}
+.engineering-flow-summary{margin:0;padding:12px 17px;color:#475467;background:#fff;font-size:10px;line-height:1.6}
+.engineering-reference-canvas{padding:9px 12px 14px;background:#f8fafc}
+.engineering-reference-canvas svg{min-width:760px}
+.engineering-reference-body{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0;border-top:1px solid #e2e6ee}
+.engineering-reference-body article{padding:13px 15px;border-right:1px solid #e2e6ee}
+.engineering-reference-body article:last-child{border-right:0}
+.engineering-reference-body h4{margin:0 0 7px;font:700 10px Manrope,sans-serif;color:#263442}
+.engineering-reference-body p,.engineering-reference-body li{font:10px/1.6 'DM Sans',sans-serif;color:#536171}
+.engineering-reference-body p{margin:0}
+.engineering-reference-body ol,.engineering-reference-body ul{margin:0;padding-left:17px}
+.engineering-reference-body li{margin:3px 0}
+.engineering-reference-caution{margin:0;padding:10px 15px;background:#fff8ed;border-top:1px solid #f2dfc3;color:#89521f;font:9px/1.55 'DM Sans',sans-serif}
+@media(max-width:760px){.sketch-system-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.engineering-reference-body{grid-template-columns:1fr}.engineering-reference-body article{border-right:0;border-bottom:1px solid #e2e6ee}.engineering-reference-body article:last-child{border-bottom:0}.engineering-reference-heading{flex-direction:column}.engineering-reference-heading h3{font-size:12px}}
+@media print{.sketch-library{display:none!important}}
