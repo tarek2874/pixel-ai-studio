@@ -46,7 +46,10 @@ export async function POST(request: Request) {
     console.error("[pdf-text] PDF extraction failed:", detail);
     if (/password/i.test(detail) || (error instanceof Error && error.name === "PasswordException")) return NextResponse.json({ error: "This PDF is password-protected. Remove its password and upload it again." }, { status: 422 });
     if (/invalid pdf|missing.*pdf|format error|unexpected.*end/i.test(detail)) return NextResponse.json({ error: "This PDF appears damaged or incomplete. Re-export it as a new PDF and try again." }, { status: 422 });
-    return NextResponse.json({ error: "PDF extraction failed. Please retry. If it fails again, share the [pdf-text] error from the Codespaces terminal." }, { status: 422 });
+    const message = process.env.NODE_ENV !== "production"
+      ? `PDF extraction failed: ${detail}`
+      : "PDF extraction failed. Check the server logs for the [pdf-text] diagnostic.";
+    return NextResponse.json({ error: message, diagnostic: process.env.NODE_ENV !== "production" ? detail : undefined }, { status: 422 });
   } finally {
     if (pdf) await pdf.destroy().catch(() => undefined);
   }
