@@ -395,3 +395,12 @@ footer{color:#858b9b}
 .team-final-result{background:linear-gradient(145deg,#242d41,#202638)}
 .team-final-result pre,.team-agent-output pre{font-size:12px;line-height:1.95;color:#edf0f8}
 @media(max-width:620px){.rich-result{padding:17px 14px}.rich-result .rich-heading span{font-size:22px}.rich-result .rich-h1 span{font-size:27px}.rich-paragraph{font-size:12px;line-height:1.85}.rich-list-item{font-size:11px;padding:8px 9px}}
+
+.generated-sketch{margin:16px 0;background:#fff;border:1px solid #d8deea;border-radius:12px;overflow:hidden;color:#202633}
+.generated-sketch-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:15px 17px;background:#f7f8fb;border-bottom:1px solid #e2e6ee}
+.generated-sketch-head h3{margin:5px 0 3px;font:700 18px Caveat,'Segoe Print',cursive;color:#243348}
+.generated-sketch-head p{margin:0;color:#647084;font:10px/1.5 'DM Sans',sans-serif}
+.generated-sketch-scroll{overflow-x:auto;padding:10px 12px 13px;background:#f8fafc}
+.generated-sketch-scroll svg{display:block;min-width:760px;width:100%;height:auto}
+.generated-sketch-note{margin:0;padding:10px 14px;background:#fff8ed;border-top:1px solid #f2dfc3;color:#89521f;font:9px/1.6 'DM Sans',sans-serif}
+@media(max-width:620px){.generated-sketch-head{flex-direction:column}.generated-sketch-head h3{font-size:22px}}
