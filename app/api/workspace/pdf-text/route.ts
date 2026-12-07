@@ -11,12 +11,16 @@ export const maxDuration = 30;
 export async function POST(request: Request) {
   let pdf: { destroy: () => Promise<void> } | undefined;
   try {
-    // Load PDF.js inside the handler so module/worker resolution errors become JSON,
-    // rather than an HTML Next.js error page that the browser cannot parse.
+    // PDF.js 4.x expects process.getBuiltinModule (Node 20.16+). Polyfill it
+    // through Node's stable createRequire API for older Codespaces runtimes.
+    const nodeRequire = createRequire(process.cwd() + "/package.json");
+    const nodeProcess = process as NodeJS.Process & { getBuiltinModule?: (name: string) => unknown };
+    nodeProcess.getBuiltinModule ??= (name: string) => nodeRequire(name);
+
+    // Load PDF.js only after the compatibility shim is in place.
     const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
-    const require = createRequire(process.cwd() + "/package.json");
     pdfjs.GlobalWorkerOptions.workerSrc = pathToFileURL(
-      require.resolve("pdfjs-dist/legacy/build/pdf.worker.mjs")
+      nodeRequire.resolve("pdfjs-dist/legacy/build/pdf.worker.mjs")
     ).href;
     const form = await request.formData();
     const file = form.get("file");
