@@ -1,10 +1,20 @@
 import { NextResponse } from "next/server";
 import * as pdfjs from "pdfjs-dist/legacy/build/pdf.mjs";
+import { createRequire } from "node:module";
+import { pathToFileURL } from "node:url";
 
 export const runtime = "nodejs";
 export const maxDuration = 30;
 
+// Resolve the real worker file from node_modules. Next.js must keep pdfjs-dist
+// external on the server so its worker is not rewritten into a missing chunk.
+const require = createRequire(process.cwd() + "/package.json");
+pdfjs.GlobalWorkerOptions.workerSrc = pathToFileURL(
+  require.resolve("pdfjs-dist/legacy/build/pdf.worker.mjs")
+).href;
+
 export async function POST(request: Request) {
+  let pdf: Awaited<ReturnType<typeof pdfjs.getDocument>["promise"]> | undefined;
   try {
     const form = await request.formData();
     const file = form.get("file");
@@ -13,8 +23,11 @@ export async function POST(request: Request) {
     if (file.size > 15 * 1024 * 1024) return NextResponse.json({ error: "PDF must be 15 MB or smaller." }, { status: 413 });
     const bytes = new Uint8Array(await file.arrayBuffer());
     if (new TextDecoder().decode(bytes.slice(0, 5)) !== "%PDF-") return NextResponse.json({ error: "This file does not have a valid PDF header. Re-save or export it as a PDF and try again." }, { status: 422 });
-    const pdf = await pdfjs.getDocument({ data: bytes, useSystemFonts: true, isEvalSupported: false, disableFontFace: true }).promise;
-    if (pdf.numPages > 80) { await pdf.destroy(); return NextResponse.json({ error: "This PDF has more than 80 pages. Split it into smaller sections and upload again." }, { status: 413 }); }
+
+    const loadingTask = pdfjs.getDocument({ data: bytes, useSystemFonts: true, isEvalSupported: false, disableFontFace: true });
+    pdf = await loadingTask.promise;
+    if (pdf.numPages > 80) return NextResponse.json({ error: "This PDF has more than 80 pages. Split it into smaller sections and upload again." }, { status: 413 });
+
     const pages: string[] = [];
     let total = 0;
     for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber++) {
@@ -23,15 +36,16 @@ export async function POST(request: Request) {
       const text = content.items.map((item) => "str" in item ? item.str : "").join(" ").replace(/\s+/g, " ").trim();
       if (text) pages.push("## Page " + pageNumber + "\n" + text);
       total += text.length;
-      if (total > 120000) { await pdf.destroy(); return NextResponse.json({ error: "Extracted text is over 120,000 characters. Upload a shorter PDF section." }, { status: 413 }); }
+      if (total > 120000) return NextResponse.json({ error: "Extracted text is over 120,000 characters. Upload a shorter PDF section." }, { status: 413 });
     }
-    await pdf.destroy();
     return NextResponse.json({ text: pages.join("\n\n"), pages: pages.length });
   } catch (error) {
     const detail = error instanceof Error ? error.message : String(error);
     console.error("[pdf-text] PDF extraction failed:", detail);
     if (/password/i.test(detail) || (error instanceof Error && error.name === "PasswordException")) return NextResponse.json({ error: "This PDF is password-protected. Remove its password and upload it again." }, { status: 422 });
     if (/invalid pdf|missing.*pdf|format error|unexpected.*end/i.test(detail)) return NextResponse.json({ error: "This PDF appears damaged or incomplete. Re-export it as a new PDF and try again." }, { status: 422 });
-    return NextResponse.json({ error: "PDF extraction failed. Please check the Codespaces terminal for the [pdf-text] error details and share those lines here." }, { status: 422 });
+    return NextResponse.json({ error: "PDF extraction failed. Please retry. If it fails again, share the [pdf-text] error from the Codespaces terminal." }, { status: 422 });
+  } finally {
+    if (pdf) await pdf.destroy().catch(() => undefined);
   }
 }
