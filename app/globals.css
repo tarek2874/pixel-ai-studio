@@ -372,3 +372,27 @@ footer{color:#858b9b}
 .team-agent-output>button span:last-child{font-size:17px;color:#bdb0ff}
 .team-agent-output pre{padding:13px 14px;border-top:1px solid #42465a}
 @media(max-width:620px){.team-agent-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.team-intro h3{font-size:16px}.team-output-head{align-items:flex-start;flex-direction:column}}
+
+
+/* Clear study-note typography: handwritten headings, tab-like sections and color-coded keywords */
+@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&display=swap');
+.rich-result{background:linear-gradient(180deg,#202638 0%,#1e2637 100%);padding:24px 26px}
+.rich-result .rich-heading{display:flex;align-items:center;margin:23px 0 12px;scroll-margin-top:20px}
+.rich-result .rich-heading:first-child{margin-top:0}
+.rich-result .rich-heading span{display:inline-flex;align-items:center;max-width:100%;padding:5px 15px 7px;border:1px solid #7567ad;border-left:4px solid #b5a6ff;border-radius:5px 14px 14px 5px;background:linear-gradient(100deg,#393252,#2b3044);color:#e8e1ff;font:700 25px/1.1 Caveat,'Segoe Print',cursive;letter-spacing:.2px;box-shadow:0 4px 14px #0c102044}
+.rich-result .rich-h1 span{font-size:31px;color:#fff0bd;background:linear-gradient(100deg,#55462d,#373248);border-color:#b99455}
+.rich-result .rich-h3 span{font-size:21px;padding:4px 12px 5px}
+.rich-paragraph{margin:8px 0;color:#e3e6f0;font:400 13px/1.95 'DM Sans',sans-serif;letter-spacing:.08px}
+.rich-list-item{display:flex;align-items:flex-start;gap:10px;margin:7px 0 7px 7px;padding:9px 12px;border:1px solid #3e465b;border-radius:8px;background:#252e40;color:#e4e8f1;font:400 12px/1.75 'DM Sans',sans-serif}
+.rich-bullet{flex:none;color:#b8a8ff;font-size:12px;padding-top:1px}
+.rich-number{flex:none;min-width:22px;color:#f1c879;font-weight:800}
+.rich-bold{color:#fff1bd;font-weight:800}
+.rich-keyword{padding:1px 5px 2px;border-radius:4px;background:#4b426b;color:#e4d9ff;font-weight:800;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.rich-space{height:7px}
+.result-toolbar{background:#292f43}
+.result-toolbar .eyebrow{color:#bdb1ff}
+.result-toolbar strong{font:700 25px/1.1 Caveat,'Segoe Print',cursive!important;color:#fff}
+.result-actions button{min-height:34px}
+.team-final-result{background:linear-gradient(145deg,#242d41,#202638)}
+.team-final-result pre,.team-agent-output pre{font-size:12px;line-height:1.95;color:#edf0f8}
+@media(max-width:620px){.rich-result{padding:17px 14px}.rich-result .rich-heading span{font-size:22px}.rich-result .rich-h1 span{font-size:27px}.rich-paragraph{font-size:12px;line-height:1.85}.rich-list-item{font-size:11px;padding:8px 9px}}
