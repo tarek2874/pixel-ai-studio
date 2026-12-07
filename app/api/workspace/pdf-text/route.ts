@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import * as pdfjs from "pdfjs-dist/build/pdf.js";
+import * as pdfjs from "pdfjs-dist";
 
 export const runtime = "nodejs";
 export const maxDuration = 30;
