@@ -21,7 +21,7 @@ export async function POST(request: Request) {
     const bytes = new Uint8Array(await file.arrayBuffer());
     if (new TextDecoder().decode(bytes.slice(0, 5)) !== "%PDF-") return NextResponse.json({ error: "This file does not have a valid PDF header. Re-save or export it as a PDF and try again." }, { status: 422 });
 
-    const loadingTask = pdfjs.getDocument({ data: bytes, disableWorker: true, useSystemFonts: true, isEvalSupported: false, disableFontFace: true });
+    const loadingTask = pdfjs.getDocument({ data: bytes, useSystemFonts: true, isEvalSupported: false, disableFontFace: true });
     pdf = await loadingTask.promise as unknown as NonNullable<typeof pdf>;
     if (pdf.numPages > 80) return NextResponse.json({ error: "This PDF has more than 80 pages. Split it into smaller sections and upload again." }, { status: 413 });
 
