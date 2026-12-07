@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import AdvancedPDFTools from "./AdvancedPDFTools";
 import { PDFDocument, StandardFonts, degrees, rgb } from "pdf-lib";
 
 type ToolId = "merge" | "split" | "extract" | "delete" | "rotate" | "reorder" | "watermark" | "numbers" | "images";
@@ -216,8 +217,9 @@ export default function PDFStudio() {
         {tool === "rotate" && <label className="pdf-field"><span>ROTATION</span><select value={rotation} onChange={(event) => setRotation(event.target.value)}><option value="90">90° clockwise</option><option value="180">180°</option><option value="270">270° clockwise</option></select></label>}
         <div className="pdf-action-row"><button type="button" className="pdf-clear" onClick={() => { setFiles([]); setMessage(""); }}>Clear files</button><button type="button" className="primary-button" disabled={busy || !files.length} onClick={() => void runTool()}>{busy ? "Processing…" : "Process & download"} <span>→</span></button></div>
         {message && <p className="pdf-message" role="status">{message}</p>}
-        <p className="pdf-disclaimer">No account, watermark or daily quota is added by Pixel AI Studio. Your device's memory and browser limits still apply. This first release handles page-level operations and basic PDF stamping; it does not yet edit existing paragraph text, perform OCR, create Word files, or add password encryption.</p>
+        <p className="pdf-disclaimer">No account, watermark or daily quota is added by Pixel AI Studio. Your device's memory and browser limits still apply. Page-level tools are in the main panel; additional OCR, Word export, compression, password protection, text overlays and signature-image placement are below. Some advanced operations change layout or flatten content; read each tool notice before using it.</p>
       </div>
+      <AdvancedPDFTools />
     </section>
   );
 }
