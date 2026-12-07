@@ -5,7 +5,11 @@ export const runtime = "nodejs";
 export const maxDuration = 30;
 
 export async function POST(request: Request) {
-  let pdf: { destroy: () => Promise<void> } | undefined;
+  let pdf: {
+    numPages: number;
+    getPage: (pageNumber: number) => Promise<{ getTextContent: () => Promise<{ items: Array<{ str?: string }> }> }>;
+    destroy: () => Promise<void>;
+  } | undefined;
   try {
     // PDF.js 3.x detects Node.js and loads its bundled worker internally.
     // Avoid manually resolving a worker path through Next.js module wrappers.
@@ -18,7 +22,7 @@ export async function POST(request: Request) {
     if (new TextDecoder().decode(bytes.slice(0, 5)) !== "%PDF-") return NextResponse.json({ error: "This file does not have a valid PDF header. Re-save or export it as a PDF and try again." }, { status: 422 });
 
     const loadingTask = pdfjs.getDocument({ data: bytes, useSystemFonts: true, isEvalSupported: false, disableFontFace: true });
-    pdf = await loadingTask.promise;
+    pdf = await loadingTask.promise as unknown as NonNullable<typeof pdf>;
     if (pdf.numPages > 80) return NextResponse.json({ error: "This PDF has more than 80 pages. Split it into smaller sections and upload again." }, { status: 413 });
 
     const pages: string[] = [];
