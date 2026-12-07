@@ -4,13 +4,15 @@ import { useState } from "react";
 import StartingAirDiagram from "./components/StartingAirDiagram";
 import StartingAirIsometric from "./components/StartingAirIsometric";
 import PhotoStudio from "./components/PhotoStudio";
+import PDFStudio from "./components/PDFStudio";
 
 const tools = [
   { id: "photo", icon: "✦", title: "AI Photo Studio", desc: "Create, edit and restore images", tag: "IMAGE LAB" },
   { id: "notes", icon: "▤", title: "AI Notes Maker", desc: "Create structured notes and export polished PDFs", tag: "STUDY TOOLS" },
   { id: "sketch", icon: "⌘", title: "Technical Sketch Lab", desc: "Explore labelled engineering diagrams", tag: "ENGINEERING" },
   { id: "study", icon: "◎", title: "AI Study Assistant", desc: "Learn concepts and test your knowledge", tag: "STUDY TOOLS" },
-  { id: "social", icon: "↗", title: "AI Social Media Manager", desc: "Plan, create and review social content", tag: "CONTENT & GROWTH" }
+  { id: "social", icon: "↗", title: "AI Social Media Manager", desc: "Plan, create and review social content", tag: "CONTENT & GROWTH" },
+  { id: "pdf", icon: "▧", title: "PDF Studio", desc: "Merge, split, organize and edit PDF files", tag: "DOCUMENT TOOLS" }
 ];
 
 type GeneratedPost = {
@@ -181,6 +183,7 @@ export default function Home() {
         <button className={`nav-item ${active === "sketch" ? "active" : ""}`} onClick={() => setActive("sketch")}><span>⌘</span> Sketch lab</button>
         <button className={`nav-item ${active === "study" ? "active" : ""}`} onClick={() => setActive("study")}><span>◎</span> Study assistant</button>
         <button className={`nav-item ${active === "social" ? "active" : ""}`} onClick={() => { setActive("social"); setNotice(""); }}><span>↗</span> Social media manager</button>
+        <button className={`nav-item ${active === "pdf" ? "active" : ""}`} onClick={() => { setActive("pdf"); setNotice(""); }}><span>▧</span> PDF Studio</button>
         
         <div className="sidebar-bottom">
           <div className="plan-card"><div className="plan-icon">✧</div><strong>Made to learn & create</strong><p>One calm space for your ideas, images and study sessions.</p></div>
@@ -193,7 +196,7 @@ export default function Home() {
         <div className="content">
           <div className="welcome-row"><div><div className="eyebrow">YOUR CREATIVE WORKSPACE</div><h1>Make something<br/><em>brilliant.</em></h1><p className="intro">Create visuals, turn complex topics into clear notes, and make learning feel easier.</p></div><div className="orb-art"><div className="orb orb-one"/><div className="orb orb-two"/><div className="orb-core">✳</div><span className="spark spark-a">✦</span><span className="spark spark-b">·</span></div></div>
 
-          <div className="section-heading"><div><span className="eyebrow">PICK UP WHERE YOU WANT</span><h2>Your tools</h2></div><span className="subtle">05 workspaces</span></div>
+          <div className="section-heading"><div><span className="eyebrow">PICK UP WHERE YOU WANT</span><h2>Your tools</h2></div><span className="subtle">06 workspaces</span></div>
           <div className="tool-grid">
             {tools.map((tool, index) => <button key={tool.id} className={`tool-card ${active === tool.id ? "chosen" : ""}`} onClick={() => { setActive(tool.id); setNotice(""); }}>
               <div className="tool-card-top"><span className={`tool-icon icon-${index}`}>{tool.icon}</span><span className="arrow">↗</span></div>
@@ -203,9 +206,9 @@ export default function Home() {
 
           <div className="workspace-panel">
             <div className="panel-heading"><div><span className="eyebrow">QUICK START</span><h2>{selected.title}</h2></div><span className="beta-pill">{active === "social" ? "AI CONTENT GENERATOR" : "WORKSPACE PREVIEW"}</span></div>
-            <p className="panel-copy">{active === "photo" ? "Describe the image you want to create or the changes you want to make." : active === "notes" ? "Paste study text or attach a TXT, Markdown or CSV file to create structured notes you can print or save as PDF." : active === "sketch" ? "Describe an engineering component or diagram you want to study." : active === "social" ? "Choose your channels and enter a topic. Generate tailored drafts, then review and edit them. Nothing is published automatically." : "Ask a question, request an explanation, or build a quick revision session."}</p>
+            <p className="panel-copy">{active === "pdf" ? "Merge, split, extract, reorder, rotate, watermark and number PDF pages with local browser processing." : active === "photo" ? "Describe the image you want to create or the changes you want to make." : active === "notes" ? "Paste study text or attach a TXT, Markdown or CSV file to create structured notes you can print or save as PDF." : active === "sketch" ? "Describe an engineering component or diagram you want to study." : active === "social" ? "Choose your channels and enter a topic. Generate tailored drafts, then review and edit them. Nothing is published automatically." : "Ask a question, request an explanation, or build a quick revision session."}</p>
             {active === "social" && <div className="social-setup"><div className="social-field-label">PLATFORMS</div><div className="platform-list">{["Instagram", "Facebook", "YouTube", "TikTok"].map((platform) => <button type="button" key={platform} className={`platform-chip ${socialPlatforms.includes(platform) ? "selected" : ""}`} onClick={() => setSocialPlatforms((current) => current.includes(platform) ? current.filter((item) => item !== platform) : [...current, platform])}>{socialPlatforms.includes(platform) ? "✓ " : "+ "}{platform}</button>)}</div><div className="social-field-label">CONTENT FOCUS</div><div className="social-focus">Marine engineering + personal brand</div></div>}
-            {active === "photo" ? <PhotoStudio /> : <>
+            {active === "pdf" ? <PDFStudio /> : active === "photo" ? <PhotoStudio /> : <>
             <label className="prompt-label" htmlFor="prompt">{active === "study" ? "WHAT WOULD YOU LIKE TO UNDERSTAND?" : active === "social" ? "TOPIC OR CAMPAIGN IDEA" : "DESCRIBE WHAT YOU WANT TO WORK ON"}</label>
             <textarea id="prompt" value={prompt} onChange={(e) => setPrompt(e.target.value)} placeholder={active === "photo" ? "e.g. A cinematic portrait with soft studio lighting..." : active === "notes" ? "e.g. Make concise notes on marine diesel engine lubrication..." : active === "sketch" ? "e.g. Cross-section of a four-stroke marine diesel engine..." : active === "social" ? "e.g. Explain tie bolts vs holding-down bolts..." : "e.g. Explain how a marine turbocharger works, step by step..."}/>
             <div className="panel-footer"><label className="upload-button"><span>＋</span> {fileName || "Attach PDF / TXT / Markdown / CSV"}<input type="file" accept=".txt,.md,.csv,.pdf,text/*" onChange={async (e) => { const file=e.target.files?.[0]; if(!file) return; setFileName(file.name); if(file.size > 15 * 1024 * 1024) { setNotice("Please choose a file smaller than 15 MB."); return; } if(file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf")) { setNotice("Extracting text from PDF…"); try { const form=new FormData(); form.append("file",file); const response=await fetch("/api/workspace/pdf-text",{method:"POST",body:form}); const responseType=response.headers.get("content-type")||""; const raw=await response.text(); let data: {error?:string;text?:string;pages?:number}={}; if(responseType.includes("application/json")) { try { data=JSON.parse(raw); } catch { throw new Error("The PDF service returned invalid JSON. Check the Codespaces terminal for its server error."); } } else { throw new Error("The PDF service returned an HTML error page (HTTP "+response.status+"). Restart the preview on the current forwarded port and check the terminal."); } if(!response.ok) throw new Error(data.error || "Could not read this PDF (HTTP "+response.status+")."); if(!data.text?.trim()) throw new Error("No selectable text was found. Scanned PDFs need OCR; try a text-based PDF or paste the text."); setPrompt((current)=>current+"\n\n"+data.text); setNotice("PDF text extracted. Review it, then generate your notes."); } catch(error) { setNotice(error instanceof Error ? error.message : "Could not read this PDF."); } return; } const reader=new FileReader(); reader.onload=()=>setPrompt((current)=>current+"\n\n"+String(reader.result || "")); reader.readAsText(file); }}/></label><button className="primary-button" disabled={generating} onClick={() => { if (active === "social") void generateSocialContent(); else void handleAction(); }}>{generating ? "Working..." : active === "social" ? "Generate content" : "Generate with AI"} <span>→</span></button></div>
