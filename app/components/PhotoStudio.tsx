@@ -87,7 +87,7 @@ export default function PhotoStudio() {
   }
 
   async function editPhotoWithAI() {
-    if (!file || file.size > 10 * 1024 * 1024) { setMessage("Choose a photo smaller than 10 MB first."); return; }
+    if (!file || file.size > 10 * 1024 * 1024 || !["image/jpeg", "image/png", "image/webp"].includes(file.type)) { setMessage("Choose a JPG, PNG or WebP photo smaller than 10 MB."); return; }
     if (!aiPrompt.trim()) { setMessage("Describe the change you want to make."); return; }
     setAiBusy(true);
     setMessage("");
@@ -220,7 +220,7 @@ export default function PhotoStudio() {
                 <span className="photo-prompt-label">AI BACKGROUND, OUTFIT OR SCENE EDIT</span>
                 <textarea className="photo-prompt" value={aiPrompt} onChange={(event) => setAiPrompt(event.target.value)} maxLength={1200} placeholder="Example: Replace the background with a modern ship bridge at sunset. Keep the person, face and pose as close to the original as possible." />
                 <button type="button" className="photo-generate-button" disabled={aiBusy || !file} onClick={() => void editPhotoWithAI()}>{aiBusy ? "Editing photo…" : "Edit this photo with AI →"}</button>
-                <p className="photo-footnote">AI edits use Cloudflare FLUX.2 Klein 4B. Cloudflare Workers AI includes a daily free allowance; usage beyond it may be billed on a paid Workers plan. Results can change facial details and are not guaranteed to preserve identity. The resized image is sent to Cloudflare for processing.</p>
+                <p className="photo-footnote">AI edits use Cloudflare FLUX.2 Klein 4B. Cloudflare Workers AI includes a daily free allowance; usage beyond it may be billed on a paid Workers plan. Results can change facial details and are not guaranteed to preserve identity. The resized image is sent to Cloudflare for processing. Check your Cloudflare usage and billing settings before repeated edits; this button sends a request only when you click it.</p>
                 {aiEditedUrl && <div className="photo-preview-grid"><figure><img src={aiEditedUrl} alt="AI-edited photo" /><figcaption>AI-edited result</figcaption></figure></div>}
                 {aiEditedUrl && <a className="photo-download-link" href={aiEditedUrl} download="pixel-ai-scene-edit.png">Save AI-edited photo ↗</a>}
               </div>
