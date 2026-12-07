@@ -97,7 +97,7 @@ Return posts only for the selected platforms. Adapt each post to its platform. D
       ]
     });
 
-    const text = result.text.replace(/^\`\`\`(?:json)?\\s*/i, "").replace(/\\s*\`\`\`$/, "");
+    const text = result.text.replace(/^\`\`\`(?:json)?\s*/i, "").replace(/\s*\`\`\`$/, "");
     let parsed: unknown;
     try {
       const start = text.indexOf("{");
