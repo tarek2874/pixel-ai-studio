@@ -1,5 +1,4 @@
 import { NextResponse } from "next/server";
-import * as pdfjs from "pdfjs-dist/legacy/build/pdf.mjs";
 import { createRequire } from "node:module";
 import { pathToFileURL } from "node:url";
 
@@ -8,14 +7,17 @@ export const maxDuration = 30;
 
 // Resolve the real worker file from node_modules. Next.js must keep pdfjs-dist
 // external on the server so its worker is not rewritten into a missing chunk.
-const require = createRequire(process.cwd() + "/package.json");
-pdfjs.GlobalWorkerOptions.workerSrc = pathToFileURL(
-  require.resolve("pdfjs-dist/legacy/build/pdf.worker.mjs")
-).href;
 
 export async function POST(request: Request) {
-  let pdf: Awaited<ReturnType<typeof pdfjs.getDocument>["promise"]> | undefined;
+  let pdf: { destroy: () => Promise<void> } | undefined;
   try {
+    // Load PDF.js inside the handler so module/worker resolution errors become JSON,
+    // rather than an HTML Next.js error page that the browser cannot parse.
+    const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
+    const require = createRequire(process.cwd() + "/package.json");
+    pdfjs.GlobalWorkerOptions.workerSrc = pathToFileURL(
+      require.resolve("pdfjs-dist/legacy/build/pdf.worker.mjs")
+    ).href;
     const form = await request.formData();
     const file = form.get("file");
     if (!(file instanceof File)) return NextResponse.json({ error: "Choose a PDF file first." }, { status: 400 });
