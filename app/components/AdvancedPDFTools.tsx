@@ -28,8 +28,6 @@ async function readPdfText(file: File, onPage?: (page: number, total: number) =>
 
 export default function AdvancedPDFTools() {
   const [file, setFile] = useState<File | null>(null);
-  const [password, setPassword] = useState("");
-  const [newPassword, setNewPassword] = useState("");
   const [text, setText] = useState("Updated text");
   const [pageNumber, setPageNumber] = useState("1");
   const [x, setX] = useState("60");
@@ -126,21 +124,7 @@ export default function AdvancedPDFTools() {
         page.drawImage(image, { x: Number(x), y: Number(y), width, height: width * image.height / image.width });
         download(await doc.save(), "signed-marked-document.pdf");
         setStatus("Signature image placed. This is a visual mark, NOT a certificate-backed digital signature.");
-      } else if (task === "protect" || task === "unlock") {
-        const toolkit = await import("pdfstudio");
-        const pdf = await toolkit.createPdfToolkit();
-        const bytes = new Uint8Array(await file.arrayBuffer());
-        if (task === "protect") {
-          if (newPassword.length < 8) throw new Error("Use a password with at least 8 characters.");
-          const result = await pdf.lock(bytes, { userPassword: newPassword });
-          download(result, "password-protected.pdf");
-          setStatus("Password-protected PDF downloaded. Keep your password safe.");
-        } else {
-          if (!password) throw new Error("Enter the PDF's current password.");
-          const result = await pdf.unlock(bytes, { password });
-          download(result, "unlocked.pdf");
-          setStatus("Unlocked copy downloaded.");
-        }
+
       }
     } catch (error) {
       setStatus(error instanceof Error ? error.message : "This operation failed. Try another PDF.");
@@ -155,8 +139,6 @@ export default function AdvancedPDFTools() {
         <article><strong>OCR scanned PDF</strong><p>Recognize English text from scanned pages and download a TXT file.</p><button type="button" disabled={busy || !file} onClick={() => void run("ocr")}>Run OCR</button></article>
         <article><strong>PDF to Word</strong><p>Convert selectable text into an editable DOCX. Layout may change.</p><button type="button" disabled={busy || !file} onClick={() => void run("word")}>Export DOCX</button></article>
         <article><strong>Compress PDF</strong><p>Rasterize pages into smaller JPEG images. Text and links will no longer be selectable.</p><label>Image quality <select value={quality} onChange={(e) => setQuality(e.target.value)}><option value="0.4">Smaller file</option><option value="0.65">Balanced</option><option value="0.85">Higher quality</option></select></label><button type="button" disabled={busy || !file} onClick={() => void run("compress")}>Compress</button></article>
-        <article><strong>Password protection</strong><p>Encrypt a PDF with a new password.</p><input type="password" autoComplete="new-password" placeholder="New password (8+ characters)" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} /><button type="button" disabled={busy || !file} onClick={() => void run("protect")}>Protect PDF</button></article>
-        <article><strong>Unlock PDF</strong><p>Remove password protection when you know the current password.</p><input type="password" autoComplete="current-password" placeholder="Current PDF password" value={password} onChange={(e) => setPassword(e.target.value)} /><button type="button" disabled={busy || !file} onClick={() => void run("unlock")}>Unlock PDF</button></article>
         <article><strong>Cover and add text</strong><p>Place a white rectangle and new text over an existing page area.</p><input value={text} onChange={(e) => setText(e.target.value)} placeholder="Replacement text" /><div className="pdf-inline-fields"><input value={pageNumber} onChange={(e) => setPageNumber(e.target.value)} aria-label="Page number" placeholder="Page" /><input value={x} onChange={(e) => setX(e.target.value)} aria-label="X coordinate" placeholder="X" /><input value={y} onChange={(e) => setY(e.target.value)} aria-label="Y coordinate" placeholder="Y" /></div><button type="button" disabled={busy || !file} onClick={() => void run("edit")}>Add text overlay</button></article>
         <article><strong>Place signature image</strong><p>Place a PNG/JPG signature mark. This is not a cryptographic digital signature.</p><input type="file" accept="image/png,image/jpeg" onChange={(e) => setSignature(e.target.files?.[0] || null)} /><div className="pdf-inline-fields"><input value={pageNumber} onChange={(e) => setPageNumber(e.target.value)} aria-label="Signature page" placeholder="Page" /><input value={x} onChange={(e) => setX(e.target.value)} aria-label="Signature X" placeholder="X" /><input value={y} onChange={(e) => setY(e.target.value)} aria-label="Signature Y" placeholder="Y" /></div><button type="button" disabled={busy || !file || !signature} onClick={() => void run("signature")}>Place signature mark</button></article>
       </div>
