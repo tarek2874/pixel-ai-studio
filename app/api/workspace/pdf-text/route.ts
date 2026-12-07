@@ -11,7 +11,9 @@ export async function POST(request: Request) {
     if (!(file instanceof File)) return NextResponse.json({ error: "Choose a PDF file first." }, { status: 400 });
     if (file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) return NextResponse.json({ error: "Only PDF files are supported here." }, { status: 400 });
     if (file.size > 15 * 1024 * 1024) return NextResponse.json({ error: "PDF must be 15 MB or smaller." }, { status: 413 });
-    const pdf = await pdfjs.getDocument({ data: new Uint8Array(await file.arrayBuffer()), useSystemFonts: true, isEvalSupported: false }).promise;
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    if (new TextDecoder().decode(bytes.slice(0, 5)) !== "%PDF-") return NextResponse.json({ error: "This file does not have a valid PDF header. Re-save or export it as a PDF and try again." }, { status: 422 });
+    const pdf = await pdfjs.getDocument({ data: bytes, useSystemFonts: true, isEvalSupported: false, disableFontFace: true }).promise;
     if (pdf.numPages > 80) { await pdf.destroy(); return NextResponse.json({ error: "This PDF has more than 80 pages. Split it into smaller sections and upload again." }, { status: 413 }); }
     const pages: string[] = [];
     let total = 0;
@@ -25,7 +27,11 @@ export async function POST(request: Request) {
     }
     await pdf.destroy();
     return NextResponse.json({ text: pages.join("\n\n"), pages: pages.length });
-  } catch {
-    return NextResponse.json({ error: "Could not read this PDF. It may be damaged, password-protected, or image-only. Scanned PDFs need OCR." }, { status: 422 });
+  } catch (error) {
+    const detail = error instanceof Error ? error.message : String(error);
+    console.error("[pdf-text] PDF extraction failed:", detail);
+    if (/password/i.test(detail) || (error instanceof Error && error.name === "PasswordException")) return NextResponse.json({ error: "This PDF is password-protected. Remove its password and upload it again." }, { status: 422 });
+    if (/invalid pdf|missing.*pdf|format error|unexpected.*end/i.test(detail)) return NextResponse.json({ error: "This PDF appears damaged or incomplete. Re-export it as a new PDF and try again." }, { status: 422 });
+    return NextResponse.json({ error: "PDF extraction failed. Please check the Codespaces terminal for the [pdf-text] error details and share those lines here." }, { status: 422 });
   }
 }
