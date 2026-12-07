@@ -52,7 +52,7 @@ export default function PDFStudio() {
   const [message, setMessage] = useState("");
   const selectedTool = tools.find((item) => item.id === tool)!;
   const accepts = tool === "images" ? "image/jpeg,image/png,.jpg,.jpeg,.png" : ".pdf,application/pdf";
-  const hint = useMemo(() => tool === "split" ? "Separate groups with commas, e.g. 1-3, 4-6, 7-10" : tool === "reorder" ? "List every page once, in the new order, e.g. 3,1,2,4-6" : "Page numbers or ranges, e.g. 1, 3-5, 8", [tool]);
+  const hint = useMemo(() => tool === "split" ? "Separate groups with semicolons, e.g. 1-3; 4-6; 7-10" : tool === "reorder" ? "List every page once, in the new order, e.g. 3,1,2,4-6" : "Page numbers or ranges, e.g. 1, 3-5, 8", [tool]);
 
   function updateFiles(list: FileList | null) {
     if (!list) return;
@@ -188,7 +188,7 @@ export default function PDFStudio() {
         <span className="pdf-local-badge">LOCAL PROCESSING</span>
       </div>
       <div className="pdf-tool-grid">
-        {tools.map((item) => <button type="button" key={item.id} className={tool === item.id ? "pdf-tool active" : "pdf-tool"} onClick={() => { setTool(item.id); setFiles([]); setMessage(""); }}><strong>{item.name}</strong><span>{item.description}</span></button>)}
+        {tools.map((item) => <button type="button" key={item.id} className={tool === item.id ? "pdf-tool active" : "pdf-tool"} onClick={() => { setTool(item.id); setFiles([]); setMessage(""); if (item.id === "rotate") setRange(""); else if (item.id !== "split" && item.id !== "reorder") setRange("1-3"); }}><strong>{item.name}</strong><span>{item.description}</span></button>)}
       </div>
       <div className="pdf-work-area">
         <div className="pdf-work-heading"><div><span className="eyebrow">SELECTED TOOL</span><h3>{selectedTool.name}</h3><p>{selectedTool.description}</p></div><span className="pdf-step">01 / 02</span></div>
