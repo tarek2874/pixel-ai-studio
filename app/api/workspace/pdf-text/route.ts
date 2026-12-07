@@ -18,13 +18,13 @@ export async function POST(request: Request) {
     for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber++) {
       const page = await pdf.getPage(pageNumber);
       const content = await page.getTextContent();
-      const text = content.items.map((item) => "str" in item ? item.str : "").join(" ").replace(/\\s+/g, " ").trim();
-      if (text) pages.push("## Page " + pageNumber + "\\n" + text);
+      const text = content.items.map((item) => "str" in item ? item.str : "").join(" ").replace(/\s+/g, " ").trim();
+      if (text) pages.push("## Page " + pageNumber + "\n" + text);
       total += text.length;
       if (total > 120000) { await pdf.destroy(); return NextResponse.json({ error: "Extracted text is over 120,000 characters. Upload a shorter PDF section." }, { status: 413 }); }
     }
     await pdf.destroy();
-    return NextResponse.json({ text: pages.join("\\n\\n"), pages: pages.length });
+    return NextResponse.json({ text: pages.join("\n\n"), pages: pages.length });
   } catch {
     return NextResponse.json({ error: "Could not read this PDF. It may be damaged, password-protected, or image-only. Scanned PDFs need OCR." }, { status: 422 });
   }
