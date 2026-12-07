@@ -18,7 +18,7 @@ async function askAgent(key: string, system: string, prompt: string, maxTokens =
         { role: "user", content: prompt }
       ]
     }),
-    signal: AbortSignal.timeout(18000)
+    signal: AbortSignal.timeout(12000)
   });
   if (!response.ok) {
     const data = await response.json().catch(() => null);
