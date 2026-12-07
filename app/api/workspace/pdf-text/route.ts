@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createRequire } from "node:module";
 import { pathToFileURL } from "node:url";
+import * as pdfjs from "pdfjs-dist/legacy/build/pdf.js";
 
 export const runtime = "nodejs";
 export const maxDuration = 30;
@@ -11,16 +12,11 @@ export const maxDuration = 30;
 export async function POST(request: Request) {
   let pdf: { destroy: () => Promise<void> } | undefined;
   try {
-    // PDF.js 4.x expects process.getBuiltinModule (Node 20.16+). Polyfill it
-    // through Node's stable createRequire API for older Codespaces runtimes.
+    // Use the stable PDF.js 3.x Node build to avoid the 4.x worker runtime
+    // dependency on newer process.getBuiltinModule support.
     const nodeRequire = createRequire(process.cwd() + "/package.json");
-    const nodeProcess = process as NodeJS.Process & { getBuiltinModule?: (name: string) => unknown };
-    nodeProcess.getBuiltinModule ??= (name: string) => nodeRequire(name);
-
-    // Load PDF.js only after the compatibility shim is in place.
-    const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
     pdfjs.GlobalWorkerOptions.workerSrc = pathToFileURL(
-      nodeRequire.resolve("pdfjs-dist/legacy/build/pdf.worker.mjs")
+      nodeRequire.resolve("pdfjs-dist/legacy/build/pdf.worker.js")
     ).href;
     const form = await request.formData();
     const file = form.get("file");
