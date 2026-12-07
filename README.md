@@ -7,7 +7,7 @@ A responsive AI-assisted creative and study workspace built with Next.js, React 
 - **AI image generation:** Cloudflare Workers AI FLUX.1 schnell through a server-side API route. Free usage is subject to Cloudflare account quotas.
 - **Photo editing:** upload JPG, PNG or WebP images; apply local colour/light/sharpness adjustments and portrait presets; request AI background, outfit or scene changes using Cloudflare FLUX.2 Klein 4B; save the generated result. AI editing sends a resized source image to Cloudflare and is subject to the daily free allowance and any account billing settings.
 - **Portrait enhancement:** local colour, lighting and detail adjustments leave facial structure untouched. Generative AI edits attempt to retain the subject but may alter facial details and do not guarantee identity preservation.
-- **PDF Studio:** browser-local merge, split, extract, delete, reorder and rotate; text watermarks, page numbers and images-to-PDF; plus advanced OCR (English), selectable-text PDF-to-DOCX export, raster-based compression, password protection/unlocking via qpdf WebAssembly, text cover-and-overlay, and signature-image placement. Files are processed in the browser. OCR/compression can be memory-intensive; DOCX export does not preserve original page layout.
+- **PDF Studio:** browser-local merge, split, extract, delete, reorder and rotate; text watermarks, page numbers and images-to-PDF; plus advanced OCR (English), selectable-text PDF-to-DOCX export, raster-based compression, text cover-and-overlay, and signature-image placement. Files are processed in the browser. OCR/compression can be memory-intensive; DOCX export does not preserve original page layout.
 - **Technical sketch lab:** includes a rendered 2D schematic and isometric conceptual view of a marine two-stroke diesel starting-air system. Other requested topics receive AI-generated drawing specifications and Mermaid guidance, not automatically rendered engineering drawings.
 - **Social media manager:** create platform-specific draft posts for Instagram, Facebook, YouTube and TikTok, edit captions, mark drafts approved for review, copy posts and export the campaign as a text file. It does not publish, schedule, or connect to social accounts.
 
@@ -19,7 +19,7 @@ A responsive AI-assisted creative and study workspace built with Next.js, React 
 - General-purpose automatic rendering of arbitrary engineering sketches and 3D models; the current 2D/3D marine starting-air diagrams are a specific built-in example.
 - Social account OAuth, publishing, scheduling, inbox management and analytics.
 
-These limitations require specialized PDF processing or certificate infrastructure. Password unlocking requires the correct existing password. No document is uploaded to Pixel AI Studio's server by the local PDF tools.
+These limitations require specialized PDF processing or certificate infrastructure. Password encryption and unlocking are not included in the current browser-only tool. No document is uploaded to Pixel AI Studio's server by the local PDF tools.
 
 ## Configuration
 
