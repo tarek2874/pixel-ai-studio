@@ -11,6 +11,10 @@ A responsive AI-assisted creative and study workspace built with Next.js, React 
 - **Technical sketch lab:** includes a rendered 2D schematic and isometric conceptual view of a marine two-stroke diesel starting-air system. Other requested topics receive AI-generated drawing specifications and Mermaid guidance, not automatically rendered engineering drawings.
 - **Social media manager:** create platform-specific draft posts for Instagram, Facebook, YouTube and TikTok, edit captions, mark drafts approved for review, copy posts and export the campaign as a text file. It does not publish, schedule, or connect to social accounts.
 
+## Team AI architecture
+
+- **Team AI:** a six-role multi-agent workflow. A Team Leader creates the brief, Researcher / Marine Engineer / Designer / Writer work in parallel, a Reviewer audits their contributions, and the Team Leader assembles the final deliverable. Uses the existing server-side `GROQ_API_KEY`; outputs are generated per request and are not persisted as a shared team history. Each specialist is an AI role in an orchestrated workflow, not a separate autonomous service.
+
 ## Not yet implemented
 
 - More precise, mask-based image edits and guaranteed preservation of facial identity; current AI edits are prompt-based and can change facial details.
