@@ -293,3 +293,17 @@ footer{color:#858b9b}
 .pdf-disclaimer{margin:0;color:#9399aa;font-size:9px;line-height:1.65}
 @media(max-width:760px){.pdf-tool-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.pdf-studio-intro{flex-direction:column}}
 @media(max-width:420px){.pdf-tool-grid{grid-template-columns:1fr}.pdf-work-area{padding:13px}.pdf-action-row{align-items:stretch;flex-direction:column}.pdf-action-row button{width:100%}}
+
+
+/* Advanced local PDF utilities */
+.pdf-advanced{display:grid;gap:14px;margin-top:18px;padding:18px;border:1px solid #41465a;border-radius:12px;background:#191f2e}
+.pdf-advanced-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.pdf-advanced-grid article{display:grid;align-content:start;gap:8px;padding:13px;border:1px solid #3e4559;border-radius:9px;background:#222938}
+.pdf-advanced-grid article>strong{font:700 11px Manrope,sans-serif;color:#f0eef8}
+.pdf-advanced-grid article p{margin:0;color:#aeb2c0;font-size:9px;line-height:1.55}
+.pdf-advanced-grid article button{justify-self:start;padding:8px 11px;border:1px solid #7468a8;border-radius:7px;background:#393252;color:#e8e2ff;font:700 10px 'DM Sans';cursor:pointer}
+.pdf-advanced-grid article button:disabled{opacity:.45;cursor:not-allowed}
+.pdf-advanced-grid article input,.pdf-advanced-grid article select{width:100%;min-width:0;padding:8px;border:1px solid #44495c;border-radius:6px;background:#1b2230;color:#eee;font:10px 'DM Sans'}
+.pdf-advanced-grid article label{display:grid;gap:5px;color:#bcb8d0;font-size:9px}
+.pdf-inline-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+@media(max-width:520px){.pdf-advanced{padding:12px}.pdf-advanced-grid{grid-template-columns:1fr}}
