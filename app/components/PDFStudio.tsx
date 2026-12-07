@@ -35,7 +35,7 @@ function parsePages(value: string, total: number): number[] {
 function parsePageOrder(value: string, total: number): number[] {
   const pages: number[] = [];
   for (const part of value.split(",").map((item) => item.trim()).filter(Boolean)) {
-    const match = part.match(/^(\\d+)(?:\\s*-\\s*(\\d+))?$/);
+    const match = part.match(/^(\d+)(?:\s*-\s*(\d+))?$/);
     if (!match) throw new Error("Use a page order like 3,1,2,4-6.");
     const start = Number(match[1]);
     const end = Number(match[2] || match[1]);
