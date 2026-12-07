@@ -1,7 +1,5 @@
 "use client";
 
-import type { ReactNode } from "react";
-
 type SystemKey = "starting-air" | "fuel-oil" | "lubrication" | "cooling" | "bilge" | "steam";
 
 const systems: Record<SystemKey, { title: string; flow: string; items: string[]; purpose: string; checks: string[] }> = {
