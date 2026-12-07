@@ -413,3 +413,11 @@ button, input, textarea, select { font-family: var(--font-geist-sans), Inter, ui
 .result-content { font-family: var(--font-handwriting), "Patrick Hand", cursive !important; font-size: 18px; line-height: 1.8; }
 .result-content h1, .result-content h2, .result-content h3 { font-family: var(--font-geist-sans), Inter, sans-serif !important; }
 @media(max-width:620px){ .result-content { font-size: 17px; line-height: 1.75; } }
+
+
+.piston-sketch-key{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;padding:12px;background:#fff}
+.piston-sketch-key>div{display:flex;flex-direction:column;gap:3px;padding:10px 11px;border:1px solid #e1e7ef;border-radius:9px;background:#f8fafc}
+.piston-sketch-key strong{font:700 12px var(--font-geist-sans),sans-serif;color:#263b52}
+.piston-sketch-key span{font:11px/1.5 var(--font-geist-sans),sans-serif;color:#64748b}
+@media(max-width:700px){.piston-sketch-key{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:420px){.piston-sketch-key{grid-template-columns:1fr}}
