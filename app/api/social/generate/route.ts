@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { NextResponse } from "next/server";
+import { generateText } from "@/lib/ai-provider";
 
 export const runtime = "nodejs";
 export const maxDuration = 30;
@@ -26,13 +27,6 @@ const briefSchema = z.object({
 
 export async function POST(request: Request) {
   try {
-    const apiKey = process.env.GROQ_API_KEY;
-    if (!apiKey) {
-      return NextResponse.json(
-        { error: "Groq is not connected yet. Add GROQ_API_KEY to the Vercel project environment variables." },
-        { status: 503 }
-      );
-    }
 
     const body = await request.json();
     const topic = typeof body.topic === "string" ? body.topic.trim() : "";
@@ -82,60 +76,35 @@ Return valid JSON with this exact structure:
 }
 Return posts only for the selected platforms. Adapt each post to its platform. Do not claim anything has been published.`;
 
-    const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        model: "openai/gpt-oss-120b",
-        temperature: 0.7,
-        max_tokens: 2400,
-        response_format: { type: "json_object" },
-        messages: [
-          {
-            role: "system",
-            content: [
-              "You are the content strategist and copywriter for Pixel AI Studio.",
-              "The creator's niche is marine engineering and a personal learning/engineering brand.",
-              "Write useful, credible, engaging content for the requested social platforms.",
-              "Never invent technical facts, statistics, regulations, personal achievements, or experience.",
-              "If a technical detail is uncertain, keep it general and flag it for human fact-checking.",
-              "Use clear language, a confident but approachable tone, and avoid engagement bait.",
-              "Use relevant hashtags without stuffing.",
-              "Return only valid JSON matching the requested structure.",
-            ].join(" "),
-          },
-          { role: "user", content: prompt },
-        ],
-      }),
-      signal: AbortSignal.timeout(25_000),
+    const result = await generateText({
+      temperature: 0.7,
+      maxTokens: 2400,
+      messages: [
+        {
+          role: "system",
+          content: [
+            "You are the content strategist and copywriter for Pixel AI Studio.",
+            "The creator's niche is marine engineering and a personal learning/engineering brand.",
+            "Write useful, credible, engaging content for the requested social platforms.",
+            "Never invent technical facts, statistics, regulations, personal achievements, or experience.",
+            "If a technical detail is uncertain, keep it general and flag it for human fact-checking.",
+            "Use clear language, a confident but approachable tone, and avoid engagement bait.",
+            "Use relevant hashtags without stuffing.",
+            "Return only valid JSON matching the requested structure."
+          ].join(" ")
+        },
+        { role: "user", content: prompt }
+      ]
     });
 
-    if (!response.ok) {
-      const providerError = await response.json().catch(() => null);
-      const message = typeof providerError?.error?.message === "string"
-        ? providerError.error.message.slice(0, 220)
-        : "Groq could not complete the request.";
-      console.error("Groq request failed:", response.status, message);
-      return NextResponse.json(
-        { error: `Groq request failed (${response.status}): ${message}` },
-        { status: response.status >= 500 ? 502 : response.status }
-      );
-    }
-
-    const result = await response.json();
-    const text = result?.choices?.[0]?.message?.content;
-    if (typeof text !== "string") {
-      return NextResponse.json({ error: "Groq returned an empty response. Please try again." }, { status: 502 });
-    }
-
+    const text = result.text.replace(/^\`\`\`(?:json)?\\s*/i, "").replace(/\\s*\`\`\`$/, "");
     let parsed: unknown;
     try {
-      parsed = JSON.parse(text);
+      const start = text.indexOf("{");
+      const end = text.lastIndexOf("}");
+      parsed = JSON.parse(start >= 0 && end > start ? text.slice(start, end + 1) : text);
     } catch {
-      return NextResponse.json({ error: "Groq returned an unreadable response. Please try again." }, { status: 502 });
+      return NextResponse.json({ error: "The AI provider returned unreadable JSON. Please try again." }, { status: 502 });
     }
 
     const validated = briefSchema.safeParse(parsed);
@@ -144,12 +113,10 @@ Return posts only for the selected platforms. Adapt each post to its platform. D
       return NextResponse.json({ error: "Groq returned incomplete content. Please try again." }, { status: 502 });
     }
 
-    return NextResponse.json(validated.data);
+    return NextResponse.json({ ...validated.data, provider: result.provider });
   } catch (error) {
     console.error("Social content generation failed:", error);
-    const message = error instanceof Error && error.name === "TimeoutError"
-      ? "The AI request timed out. Please try again."
-      : "The AI service could not be reached. Check the Groq connection and try again.";
+    const message = error instanceof Error ? error.message : "The AI service could not be reached. Check your provider keys and try again.";
     return NextResponse.json({ error: message }, { status: 500 });
   }
 }
