@@ -37,22 +37,22 @@ type GeneratedBrief = {
 type Flashcard = { question: string; answer: string };
 type QuizQuestion = { question: string; options: string[]; answerIndex: number; explanation: string };
 
-const studyKeywords = /\\b(IMPORTANT|WARNING|CAUTION|SAFETY|KEY POINT|NOTE|DEFINITION|FUNCTION|PURPOSE|COMPONENTS?|FLOW|PRESSURE|TEMPERATURE|FUEL|AIR|ENGINE|SYSTEM|INJECTION|LUBRICATION|COOLING|EXAM|ADVANTAGES?|DISADVANTAGES?)\\b/gi;
+const studyKeywords = /\b(IMPORTANT|WARNING|CAUTION|SAFETY|KEY POINT|NOTE|DEFINITION|FUNCTION|PURPOSE|COMPONENTS?|FLOW|PRESSURE|TEMPERATURE|FUEL|AIR|ENGINE|SYSTEM|INJECTION|LUBRICATION|COOLING|EXAM|ADVANTAGES?|DISADVANTAGES?)\b/gi;
 
 function renderRichText(source: string) {
-  return source.split("\\n").map((line, index) => {
+  return source.split("\n").map((line, index) => {
     const trimmed = line.trim();
     if (!trimmed) return <div className="rich-space" key={index} />;
-    const heading = trimmed.match(/^(#{1,3})\\s+(.+)$/);
+    const heading = trimmed.match(/^(#{1,3})\s+(.+)$/);
     if (heading) return <div className={`rich-heading rich-h${heading[1].length}`} key={index}><span>{heading[2]}</span></div>;
-    if (/^[-*•]\\s+/.test(trimmed)) return <div className="rich-list-item" key={index}><span className="rich-bullet">✦</span><span>{renderInlineRich(trimmed.replace(/^[-*•]\\s+/, ""))}</span></div>;
-    if (/^\\d+[.)]\\s+/.test(trimmed)) return <div className="rich-list-item" key={index}><span className="rich-number">{trimmed.match(/^\\d+[.)]/)?.[0]}</span><span>{renderInlineRich(trimmed.replace(/^\\d+[.)]\\s+/, ""))}</span></div>;
+    if (/^[-*•]\s+/.test(trimmed)) return <div className="rich-list-item" key={index}><span className="rich-bullet">✦</span><span>{renderInlineRich(trimmed.replace(/^[-*•]\s+/, ""))}</span></div>;
+    if (/^\d+[.)]\s+/.test(trimmed)) return <div className="rich-list-item" key={index}><span className="rich-number">{trimmed.match(/^\d+[.)]/)?.[0]}</span><span>{renderInlineRich(trimmed.replace(/^\d+[.)]\s+/, ""))}</span></div>;
     return <p className="rich-paragraph" key={index}>{renderInlineRich(trimmed)}</p>;
   });
 }
 
 function renderInlineRich(value: string) {
-  const parts = value.split(/(\\*\\*[^*]+\\*\\*|\\b(?:IMPORTANT|WARNING|CAUTION|SAFETY|KEY POINT|NOTE|DEFINITION|FUNCTION|PURPOSE|COMPONENTS?|FLOW|PRESSURE|TEMPERATURE|FUEL|AIR|ENGINE|SYSTEM|INJECTION|LUBRICATION|COOLING|EXAM|ADVANTAGES?|DISADVANTAGES?)\\b)/gi);
+  const parts = value.split(/(\*\*[^*]+\*\*|\b(?:IMPORTANT|WARNING|CAUTION|SAFETY|KEY POINT|NOTE|DEFINITION|FUNCTION|PURPOSE|COMPONENTS?|FLOW|PRESSURE|TEMPERATURE|FUEL|AIR|ENGINE|SYSTEM|INJECTION|LUBRICATION|COOLING|EXAM|ADVANTAGES?|DISADVANTAGES?)\b)/gi);
   return parts.map((part, index) => {
     if (part.startsWith("**") && part.endsWith("**")) return <strong className="rich-bold" key={index}>{part.slice(2, -2)}</strong>;
     if (studyKeywords.test(part)) { studyKeywords.lastIndex = 0; return <mark className="rich-keyword" key={index}>{part}</mark>; }
