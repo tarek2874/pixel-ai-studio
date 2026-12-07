@@ -31,6 +31,22 @@ function parsePages(value: string, total: number): number[] {
   return [...pages].sort((a, b) => a - b);
 }
 
+
+function parsePageOrder(value: string, total: number): number[] {
+  const pages: number[] = [];
+  for (const part of value.split(",").map((item) => item.trim()).filter(Boolean)) {
+    const match = part.match(/^(\\d+)(?:\\s*-\\s*(\\d+))?$/);
+    if (!match) throw new Error("Use a page order like 3,1,2,4-6.");
+    const start = Number(match[1]);
+    const end = Number(match[2] || match[1]);
+    if (start < 1 || end < start || end > total) throw new Error(`Page range ${part} is outside this PDF (1–${total}).`);
+    for (let page = start; page <= end; page++) pages.push(page - 1);
+  }
+  if (!pages.length) throw new Error("Enter the new page order.");
+  if (new Set(pages).size !== pages.length) throw new Error("Each page can appear only once in the new order.");
+  return pages;
+}
+
 function savePdf(bytes: Uint8Array, name: string) {
   const blob = new Blob([bytes as BlobPart], { type: "application/pdf" });
   const url = URL.createObjectURL(blob);
@@ -137,7 +153,7 @@ export default function PDFStudio() {
       }
 
       if (tool === "reorder") {
-        const indices = parsePages(order, total);
+        const indices = parsePageOrder(order, total);
         if (indices.length !== total || new Set(indices).size !== total) throw new Error(`List every page exactly once. This PDF has ${total} pages.`);
         const out = await PDFDocument.create();
         const pages = await out.copyPages(source, indices);
